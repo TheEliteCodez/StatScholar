@@ -4,7 +4,9 @@ def show(data):
   table,label,random,alpha,nc,observed,expected,ts,df,p,cv,fitted,rt,ct=data
   graph=('STGINFER','chi',(ts,df,alpha,p,cv))
   action=c.view('CHI '+('INDEPENDENCE' if table else 'GOF')+' ANSWER',
-    c.graph_lines(c.call('STCHRES','summary',ts,df,alpha,p,cv),graph))
+    c.graph_lines(c.call('STCHRES','summary',ts,df,alpha,p,cv)+[
+      'n=%d; MIN E=%.6g' % (sum(observed),min(expected)),
+      'EXPECTED >=5: '+('PASS' if min(expected)>=5 else 'NOT MET')],graph))
   if action in ('back','exit'): return
   plotted=False
   if c.ON_TI:

@@ -158,7 +158,7 @@ cases.append(['11','3','2']+raw+['95%','','0','0'])
 frequency=['25']+[v for i in range(25) for v in (str(i),'1000000')]
 cases.append(['4','2']+frequency+['0','0','0'])
 cases.append(['4','3','25']+[v for i in range(25) for v in (str(i),'1/25')]+['0','0','0'])
-cases.append(['4','4','10','10']+['R'+str(i) for i in range(10)]+['C'+str(i) for i in range(10)]+['1']*100+['1','1','0','0','0'])
+cases.append(['4','4','10','10']+['R'+str(i) for i in range(10)]+['C'+str(i) for i in range(10)]+['1']*100+['1','1','1','0','0','0','0'])
 cases.append(['4','5','60']+[v for i in range(60) for v in ('C'+str(i),'1')]+['T','0','0','0'])
 for repeat in range(3):
     for index,answers in enumerate(cases):

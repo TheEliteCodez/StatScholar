@@ -132,7 +132,7 @@ class WorkedSubstitutions(unittest.TestCase):
         text=flow(probability.category_session,['2','A','10','B','30','1','1','E','.2','1','0'])
         self.assertIn('P(A)=10/40=0.25',text)
         self.assertIn('DIFFERENCE=(0.25-0.2)*100=5',text)
-        text=flow(probability.two_way_session,['2','2','A','NOT A','B','NOT B','10','20','30','40','1','1','1','0'])
+        text=flow(probability.two_way_session,['2','2','A','NOT A','B','NOT B','10','20','30','40','5','1','1','1','0'])
         self.assertIn('ROW GIVEN COLUMN=10/40=0.25',text)
         self.assertIn('OR=(30+40-10)/100',text)
 

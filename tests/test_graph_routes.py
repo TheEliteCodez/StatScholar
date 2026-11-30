@@ -67,7 +67,7 @@ class GraphRoutes(unittest.TestCase):
                 self.assertTrue(summary[1].startswith('CV (right tail)='))
                 self.assertTrue(summary[2].startswith('p-VALUE='))
                 self.assertIn('REJECT H0',summary)
-                self.assertIn('<= alpha 0.05',summary[-1])
+                self.assertTrue(any('<= alpha 0.05' in row for row in summary))
                 self.assertLessEqual(len(list(c.wrapped_lines(summary))),c.VIEW_LINES)
                 self.assertEqual(frames,0)
                 self.assertEqual(len(plot.frames),2)

@@ -5,7 +5,7 @@ def data_tasks(g):
     if key=='0': return
     if key=='8':
       STCORE.call('STREGIO','session');continue
-    routes={'1':('STDATA','raw_session'),'2':('STDATA','frequency_data_session'),'3':('STCOUNT','distribution_session'),'4':('STPROB','two_way_session'),'5':('STPROB','category_session'),'6':('STDATA','compare_session'),'7':('STPCT','percent_session')}
+    routes={'1':('STDATA','raw_session'),'2':('STDATA','frequency_data_session'),'3':('STCOUNT','distribution_session'),'4':('STPROB3','two_way_session'),'5':('STPROB','category_session'),'6':('STDATA','compare_session'),'7':('STPCT','percent_session')}
     if key in routes: STCORE.call(*routes[key])
 def graph_tasks(g):
   while True:

@@ -23,7 +23,7 @@ def probability_tasks(g):
     elif key=='12': STCORE.call('STPROB','solver_conditional')
     elif key=='14': STCORE.call('STSAMPLE','box_session')
     elif key!='0':
-      routes={'1':('STPROB','solver_basic_prob'),'2':('STPROB','supplied_session'),'3':('STPROB','solver_at_least_one'),'5':('STCOUNT','distribution_session'),'7':('STPROB','valid_probability'),'8':('STPROB','two_way_session'),'9':('STCOUNT','missing_probability'),'10':('STVENN','venn_session'),'11':('STVENN','selection_question')}
+      routes={'1':('STPROB','solver_basic_prob'),'2':('STPROB','supplied_session'),'3':('STPROB','solver_at_least_one'),'5':('STCOUNT','distribution_session'),'7':('STPROB','valid_probability'),'8':('STPROB3','two_way_session'),'9':('STCOUNT','missing_probability'),'10':('STVENN','venn_session'),'11':('STVENN','selection_question')}
       STCORE.call(*routes[key])
 def money_tasks(g):
   while True:

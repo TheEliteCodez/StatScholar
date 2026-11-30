@@ -3,6 +3,7 @@ def conclusion(data):
   reject=p<=alpha
   evidence='SUFFICIENT' if reject else 'NOT SUFFICIENT'
   subject='THE ROW AND COLUMN VARIABLES ARE ASSOCIATED' if table else 'THE POPULATION DISTRIBUTION DIFFERS FROM THE SPECIFIED MODEL'
+  if table and ' AND ' in label.upper():subject=label+' ARE ASSOCIATED'
   rows=['REJECT H0' if reject else 'FAIL TO REJECT H0',
     'BECAUSE p=%.10g %s alpha=%.8g.' % (p,'<=' if reject else '>',alpha),
     evidence+' EVIDENCE OF '+('AN ASSOCIATION.' if table else 'A DIFFERENCE FROM THE MODEL.')]

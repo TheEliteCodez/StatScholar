@@ -14,6 +14,8 @@ def work(data,plotted):
     'H1: ROW AND COLUMN VARIABLES ARE ASSOCIATED.'] if table else
     ['H0: POPULATION CATEGORY PROBABILITIES MATCH THE SPECIFIED MODEL.',
     'H1: AT LEAST ONE CATEGORY PROBABILITY DIFFERS.'])
+  if table and ' AND ' in label.upper():
+    hypotheses=['H0: '+label+' ARE INDEPENDENT.','H1: '+label+' ARE ASSOCIATED.']
   work=(['Eij=ROW TOTAL*COLUMN TOTAL/n',
     'df=(%d-1)*(%d-1)=%d' % (len(rt),nc,df)] if table else
     ['Ei=n*pi; EQUAL MODEL pi=1/k','df=%d-1-%d=%d' % (nc,fitted,df)])

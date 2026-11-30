@@ -12,7 +12,7 @@ except ImportError:
     ON_TI=False
     KEY_STYLE='text'
   HAS_KEYS=False
-REVISION = '261124-R14'
+REVISION = '261124-R15'
 _LAST_RAW = None
 _menu_pages = {}
 def read_raw_key():

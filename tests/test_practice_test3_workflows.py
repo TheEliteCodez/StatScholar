@@ -33,7 +33,7 @@ cases=[
  ('Q15 z',['15','2','men minus women planning to vote','1','6','.01','170','300','','185','300','','1','0','0','0'],
   ['H0: p1 = p2','POINT ESTIMATE PE=-0.05','FAIL TO REJECT H0'],.21281535168388532,-1.2458612137153107),
  ('Q16 probabilities',['4','4','2','3','WALKERS','NON-WALKERS','LOW','MODERATE','HIGH',
-   '35','62','20','21','65','33','1','3','3','2','3','1','2','3','3','2','3','1','0','0','0'],
+   '35','62','20','21','65','33','5','1','3','3','2','3','1','5','2','3','3','2','3','1','0','0','0'],
   ['P(COLUMN)=53/236','P(OR)=75/118','COLUMN GIVEN ROW=20/117','COLUMN GIVEN ROW=33/119',
    'P(COLUMN)=0.225','P(OR)=0.636','COLUMN GIVEN ROW=0.171','COLUMN GIVEN ROW=0.277'],None,None)]
 for question,answers,expected,probability,statistic in cases:

@@ -3,6 +3,7 @@ from STWORK import Chain
 def _answer_text(value, style="D", places=4):
   if isinstance(value, str):
     return value
+  if style=='S':return '%#.*g' % (places,c.number(value))
   if isinstance(value, tuple):
     if style == "F":
       return str(value[0]) + "/" + str(value[1])
@@ -30,7 +31,7 @@ def _answer_text(value, style="D", places=4):
     value = value * 100
   return ("%.*f" % (places, value)) + ("%" if style == "P" else "")
 def results(title, answers, steps=None, default_places=4, drawing=(), graph=None):
-  style, places = ('D', default_places)
+  style, places = default_places if isinstance(default_places,tuple) else ('D', default_places)
   while True:
     lines = []
     for label, value in answers:
@@ -38,7 +39,7 @@ def results(title, answers, steps=None, default_places=4, drawing=(), graph=None
     lines=c.summary(lines)
     content=Chain(lines,('WORK / FORMULA',) if steps else (),steps or (),drawing)
     if (c.view(title,c.graph_lines(content,graph)) if graph else c.view(title, content)) in ('back', 'exit'): return
-    key = c.menu('ANSWER FORMAT', [('1', 'DONE / NEXT PART'), ('2', 'DECIMAL PLACES'), ('3', 'REDUCED FRACTIONS'), ('4', 'PERCENT PLACES'), ('5', 'SHOW METHOD')])
+    key = c.menu('ANSWER FORMAT', [('1', 'DONE / NEXT PART'), ('2', 'DECIMAL PLACES'), ('3', 'REDUCED FRACTIONS'), ('4', 'PERCENT PLACES'), ('5', 'SHOW METHOD'), ('6','SIGNIFICANT DIGITS')])
     if key in ('0', '1'):
       return
     if key == '5':
@@ -46,6 +47,8 @@ def results(title, answers, steps=None, default_places=4, drawing=(), graph=None
       continue
     if key == '3':
       style = 'F'
+    elif key=='6':
+      style='S';places=c.read_size('SIGNIFICANT DIGITS: ',10,1)
     else:
       style = 'P' if key == '4' else 'D'
       places = max(0, c.read_int('DECIMAL PLACES: '))

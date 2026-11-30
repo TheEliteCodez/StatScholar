@@ -185,9 +185,9 @@ class Workflow(unittest.TestCase):
         self.assertEqual(prompts[:3],['> ','> ','NUMBER OF ROWS: '])
 
     def test_two_way_multiple_queries(self):
-        output,prompts=self.run_flow(s.two_way_session,['2','2','M','F','A','B','2','3','4','1','1','1','1','2','2','1','0'])
+        output,prompts=self.run_flow(s.two_way_session,['2','2','M','F','A','B','2','3','4','1','5','1','1','1','5','2','2','1','0'])
         self.assertEqual(prompts.count('ROW COUNT (NO TOTAL): '),1)
-        self.assertIn('P(BOTH)=0.2000',str(output));self.assertIn('ROW GIVEN COLUMN=0.3333',str(output))
+        self.assertIn('P(BOTH)=0.200',str(output));self.assertIn('ROW GIVEN COLUMN=0.333',str(output))
 
     def test_probability_table_reuse(self):
         answers=['4','0','.1','1','.2','2','.3','3','.4', '1','3','2','1', '1','6','1','2','1','1', '2','1','0']
@@ -287,7 +287,7 @@ class Workflow(unittest.TestCase):
                (['3','2'],'supplied_session'),(['3','7'],'valid_probability'),(['3','6','2'],'payoff_tasks'),
                (['3','6','3'],'insurance_session'),(['3','6','4'],'raffle_session'),(['3','4','1'],'dice_session')]
         for selections,job in cases:
-            with patch.object(s,job) as called:
+            with patch.object(__import__('STPROB3') if job=='two_way_session' else s,job) as called:
                 self.run_flow(s.main,selections+['0']*(1+(len(selections)-1 if selections[0] in ('3','4','5') else 0)));called.assert_called_once()
             self.assertLessEqual(len(selections),3)
         for key,kind in [('2','coin'),('5','roulette'),('4','cards'),('6','spinner')]:
