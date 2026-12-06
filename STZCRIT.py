@@ -1,33 +1,101 @@
-import math
-
-def _validate_confidence(confidence):
-  if not 0 < confidence < 1:
-    raise ValueError('CONFIDENCE LEVEL MUST BE BETWEEN 0 AND 1')
-
-def _normal_quantile(p):
-  if not 0 < p < 1:
-    raise ValueError('PROBABILITY MUST BE BETWEEN 0 AND 1')
-  a = (-39.6968302866538, 220.946098424521, -275.928510446969,
-    138.357751867269, -30.6647980661472, 2.50662827745924)
-  b = (-54.4760987982241, 161.585836858041, -155.698979859887,
-    66.8013118877197, -13.2806815528857)
-  cc = (-0.00778489400243029, -0.322396458041136, -2.40075827716184,
-     -2.54973253934373, 4.37466414146497, 2.93816398269878)
-  d = (0.00778469570904146, 0.32246712907004, 2.445134137143,
-    3.75440866190742)
-  if p < 0.02425:
-    q = math.sqrt(-2 * math.log(p))
-    return (((((cc[0]*q+cc[1])*q+cc[2])*q+cc[3])*q+cc[4])*q+cc[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
-  if p > 1 - 0.02425:
-    q = math.sqrt(-2 * math.log(1-p))
-    return -(((((cc[0]*q+cc[1])*q+cc[2])*q+cc[3])*q+cc[4])*q+cc[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1)
-  q = p - 0.5
-  r = q*q
-  return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1)
-
-def z_critical(confidence):
-  _validate_confidence(confidence)
-  return _normal_quantile((1 + confidence) / 2)
-
-def standard_normal_quantile(probability):
-  return _normal_quantile(probability)
+import STCORE as c
+class Points:
+ def __init__(self,values,scores):
+  self.values=values
+  self.scores=scores
+ def __iter__(self):
+  for z,x in zip(self.scores,self.values):
+   yield (z,c.number(x))
+def prepare(values,method):
+ n=len(values)
+ scores= []
+ for i in range(n):
+  rank=i+1
+  p= (rank-0.375)/ (n+0.25)if method=='1'else (rank-0.5)/n if method=='2'else rank/ (n+1)
+  scores.append(c.call('STZCRIT','standard_normal_quantile',p))
+ return Points(values,scores)
+def pairs(values,method):
+ n=len(values)
+ points= []
+ for i,x in enumerate(values):
+  rank=i+1
+  p= (rank-0.375)/ (n+0.25)if method=='1'else (rank-0.5)/n if method=='2'else rank/ (n+1)
+  points.append((c.call('STZCRIT','standard_normal_quantile',p),c.number(x)))
+ return points
+def show(values,method):
+ points=pairs(values,method)
+ return c.call('STGSCAT','show',points,'NORMAL z','ORDERED x')
+def graph(values,method):
+ return ('STGSCAT','show',(c.call('STZCRIT','prepare',values,method),'NORMAL z','ORDERED x'))
+def table(values,method):
+ n=len(values)
+ def row_at(index):
+  rank=index+1
+  if method=='1':
+   position= (rank-0.375)/ (n+0.25)
+  elif method=='2':
+   position= (rank-0.5)/n
+  else:
+   position=rank/ (n+1)
+  quantile=c.call('STZCRIT','standard_normal_quantile',position)
+  return (str(rank),'x='+c.exact_text(values[index])+'; normal z=%.4f'%quantile)
+ formula= {'1':'BLOM NORMAL SCORES; USE THE CONVENTION THAT MATCHES THE PROVIDED PLOT.','2':'HAZEN NORMAL SCORES; USE THE CONVENTION THAT MATCHES THE PROVIDED PLOT.','3':'RANK/(n+1) NORMAL SCORES; USE THE CONVENTION THAT MATCHES THE PROVIDED PLOT.'}[method]
+ method_name= {'1':'BLOM','2':'HAZEN','3':'RANK'}[method]
+ graph= ('STZCRIT','graph',(values,method))
+ c.paged_results('QQ PLOT > '+method_name+' ORDERED PAIRS',n,row_at,[formula,'ASSESS LINEARITY AND OUTLIERS YOURSELF; NO AUTOMATIC NORMALITY VERDICT.'],drawing=['HORIZONTAL AXIS: NORMAL z.','VERTICAL AXIS: ORDERED x.'],graph=graph)
+from STDIST import _number,_probability,_probability_text
+def _normal_percentile(mean,sd):
+ request=c.call('STDIST','cutoff_request')
+ if request is None:
+  return
+ probability,shading,work=request
+ if probability==0:
+  cutoff='-INFINITY'
+ elif probability==1:
+  cutoff='INFINITY'
+ else:
+  z=c.call('STZCRIT','standard_normal_quantile',probability)
+  cutoff=mean+z*sd
+ answer='VALUE CUTOFF x='+ ('%.4f'%cutoff if 0<probability<1 else cutoff)
+ zanswer='z CUTOFF='+ ('%.4f'%z if 0<probability<1 else cutoff)
+ if c.view('NORMAL > PERCENTILE ANSWER',[answer,zanswer,'mu=%.6g; SD=%.6g'% (mean,sd),'AREA TO LEFT=%.6f'%probability,'x=mu+z*sigma']+work)in ('back','exit'):
+  return
+ c.view('NORMAL > DRAW CUTOFF',[answer,'X: INDIVIDUAL MEASUREMENT','MEAN mu=%.4f; SD sigma=%.4f'% (mean,sd),'AREA TO LEFT=%.4f (%.2f%%)'% (probability,100*probability),zanswer,'invNorm(%g,%g,%g)'% (probability,mean,sd)]+c.call('STGINTR','curve','NORMAL',mean,sd,shading,(cutoff,)))
+def normal_probability_plot(values=None):
+ if values is None:
+  values=c.call('STZCRIT','read_raw','QQ PLOT > RAW MEASUREMENTS')
+ if len(values)<2:
+  raise ValueError('QQ PLOT NEEDS AT LEAST TWO VALUES')
+ values=c.exact_sorted(values)
+ method=c.menu('NORMAL QUANTILE PLOTTING POSITIONS',[('1','BLOM: (i-0.375)/(n+0.25)'),('2','HAZEN: (i-0.5)/n'),('3','RANK: i/(n+1)')])
+ if method=='0':
+  return
+ if c.ON_TI:
+  c.show_graph(('STZCRIT','graph',(values,method)))
+ c.call('STZCRIT','table',values,method)
+read_exact=c.read_exact
+compare_exact=c.compare_exact
+RAW_LIMIT=100
+def read_raw(title='DATA > RAW'):
+ c.heading(title)
+ while True:
+  raw=input('NUMBER OF VALUES (1..100) OR L1: ').strip().upper()
+  if raw in ('L1','L2','L3','L4','L5','L6'):
+   return c.call('STDMATH1','read_os_list',raw[1])
+  try:
+   n=int(raw)
+  except ValueError:
+   print('ENTER A COUNT OR L1-L6')
+   continue
+  if 1<=n<=RAW_LIMIT:
+   break
+  print('USE 1..100 VALUES')
+ values= [read_exact('VALUE '+str(i+1)+': ')for i in range(n)]
+ for i in range(1,n):
+  x,j= (values[i],i)
+  while j and compare_exact(values[j-1],x)>0:
+   values[j]=values[j-1]
+   j-=1
+  values[j]=x
+ return values
+from STZINV import _validate_confidence,_normal_quantile,z_critical,standard_normal_quantile

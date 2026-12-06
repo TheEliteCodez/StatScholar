@@ -1,12 +1,12 @@
 from STTCRIT import _log_gamma, _beta_fraction, _regularized_beta, _t_cdf, t_critical, t_cdf, t_sf, t_interval, t_quantile
-from STCINUM import *
-from STCINUM import _validate_counts, _validate_mean_data
-from STCIIO import _read_number, _read_confidence, _show_result, _show_zstar
-from STCIPROP import _one_proportion, _one_proportion_estimate, _two_proportions
+from STCICALC import *
+from STCICALC import _validate_counts, _validate_mean_data
+from STCIMEAN import _read_number, _read_confidence, _show_result, _show_zstar
+from STCINUM import _one_proportion, _one_proportion_estimate, _two_proportions
 from STCIMEAN import _one_mean, _two_means
 from STCIMOE import _margin_error, _interval_from_estimate_and_margin
 from STZCRIT import _validate_confidence, _normal_quantile, z_critical, standard_normal_quantile
-from STSIZE import proportion_sample_size, mean_sample_size, mean_sample_size_estimate
+from STSIZE import proportion_sample_size, mean_sample_size
 import math
 import STCORE as c
 def confidence_from_z(critical):
@@ -14,7 +14,7 @@ def confidence_from_z(critical):
         raise ValueError('z* MUST BE POSITIVE')
     return 2*c.call('STCLTM','normal_cdf',critical)-1
 def t_probability_session(degrees,event):
-    return c.call('STTPROB','t_probability_session',degrees,event)
+    return c.call('STTDIST','t_probability_session',degrees,event)
 def _read_zstar():
     critical = _read_number('z* (POSITIVE): ')
     if critical <= 0:
@@ -32,51 +32,6 @@ def _read_population_size(title):
     if size < 1:
         raise ValueError('POPULATION SIZE N MUST BE POSITIVE')
     return size
-def panic_one_proportion():
-    context = input('SHORT EVENT / POPULATION LABEL (ENTER=SKIP): ').strip()
-    successes = c.read_int('NUMBER WITH EVENT (successes x): ')
-    n = c.read_int('TOTAL NUMBER SAMPLED (n): ')
-    confidence = _read_confidence()
-    population_size = _read_population_size('POPULATION SIZE')
-    random_check = _check_assumption('RANDOM SAMPLE')
-    raw_reference = input('CLAIMED PROPORTION TO CHECK (ENTER=SKIP): ').strip()
-    reference = c.number(c.as_ratio(raw_reference)) if raw_reference else None
-    result = panic_proportion(successes,n,confidence,population_size,reference)
-    estimate_fraction = c.exact_text(c.ratio(successes,n))
-    estimate = result['estimate']
-    low,high = result['interval']
-    margin = result['critical']*result['se']
-    context = context or 'the population of interest'
-    lines = [
-        'INPUT CHECK: x=%d WITH EVENT; n=%d TOTAL' % (successes,n),
-        'CONFIDENCE=%.1f%%; POPULATION N=%d' %
-        (100*confidence,population_size),
-        'P: PARAMETER',
-        'p = TRUE PROPORTION OF '+context,
-        'SAMPLE: '+str(n)+' OBSERVATIONS; POPULATION: '+context,
-        'A: ASSUMPTIONS',
-        'RANDOM SAMPLE: '+random_check,
-        'SUCCESS: '+str(successes)+' >= 10: '+('PASS' if result['success_ok'] else 'FAIL'),
-        'FAILURE: '+str(n-successes)+' >= 10: '+('PASS' if result['failure_ok'] else 'FAIL'),
-        'INDEPENDENCE: n/N <= 0.05: '+('PASS' if result['independence_ok'] else 'FAIL'),
-        'N: NAME',
-        'ONE-PROPORTION z INTERVAL',
-        'I: INTERVAL AND POINT ESTIMATE',
-        'p-hat = '+estimate_fraction+' = '+('%.4f' % estimate),
-        'alpha=%.4f; z*=%.4f' % (1-confidence,result['critical']),
-        'MOE=%.4f*sqrt(%.4f*%.4f/%d)=%.4f' %
-        (result['critical'],estimate,1-estimate,n,margin),
-        '%.1f%% CI = (%.3f, %.3f)' % (confidence*100,low,high),
-        'C: CONCLUSION',
-        '%.1f%% CONFIDENT p FOR %s IS BETWEEN %.3f AND %.3f.' %
-        (confidence*100,context,low,high)]
-    if reference is not None:
-        lines.extend(['CLAIM '+('%.3f' % reference)+' IS '+
-                      ('INSIDE' if result['reference_in_interval'] else 'OUTSIDE')+
-                      ' THE INTERVAL.',
-                      'CLAIM IS '+('REASONABLE' if result['reference_in_interval'] else 'NOT REASONABLE')+
-                      ' AT THIS CONFIDENCE LEVEL.'])
-    c.view('PANIC: ONE PROPORTION',lines)
 def panic_two_proportions():
     context = input('SHORT GROUP COMPARISON LABEL (ENTER=SKIP): ').strip()
     x1 = c.read_int('GROUP 1 NUMBER WITH EVENT (x1): ')
@@ -232,7 +187,7 @@ def panic_one_mean():
                       ('NO EVIDENCE OF A DIFFERENCE FROM ' if inside else 'EVIDENCE OF A DIFFERENCE FROM ')+
                       'THE REFERENCE MEAN AT '+('%.1f' % (100*confidence))+'%.'])
     if margin is not None:
-        raw_n = mean_sample_size_estimate(sd,margin,confidence)
+        raw_n = mean_sample_size(sd,margin,confidence)
         z_planning = z_critical(confidence)
         achieved = z_planning*sd/math.sqrt(int(math.ceil(raw_n)))
         lines.extend(['APPROX n USING s AS sigma: (z* s/E)^2',
@@ -309,7 +264,7 @@ def choose_confidence_method():
         return
     if data_type == '1':
         if samples == '1':
-            panic_one_proportion()
+            _one_proportion()
         else:
             panic_two_proportions()
     elif samples == '1':
@@ -387,7 +342,6 @@ def confidence_menu():
             ('3','ONE MEAN (x-bar,s,n)'),
             ('4','TWO MEANS (x-bar,s,n EACH)'),
             ('5','z* / MOE / SAMPLE SIZE'),
-            ('6','ONE-PROP CI: FULL WORKSHEET'),
             ('7','ONE-MEAN CI: RAW + FULL WORK'),
             ('8','GUIDED: WHAT IS ASKED?'),
             ('9','STUDENT t PROBABILITY / PERCENTILE'),
@@ -399,8 +353,6 @@ def confidence_menu():
             return
         if key == '5':
             zstar_menu()
-        elif key == '6':
-            panic_one_proportion()
         elif key == '7':
             panic_one_mean()
         elif key == '8':

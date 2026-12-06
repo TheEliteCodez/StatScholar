@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import STCORE as c
 import STCLT as clt
-import STHOME as home
+import STCIMEAN as home
 from test_expansion import flow
 
 
@@ -11,17 +11,17 @@ class CentralLimitTheorem(unittest.TestCase):
     def test_washing_machine_drawing_uses_entered_numbers(self):
         output,_ = flow(clt.clt_menu,[
             '2','','9.3','2','9','1','','1','2','10','0'])
-        for expected in ('HOW TO DRAW: x-bar','CENTER / MEAN: 9.3000',
+        for expected in ('CENTER / MEAN: 9.3000',
                          'SD / TICK SPACING: 0.6667','+1 SD: 9.9667',
-                         'MARK CUTOFF: 10.0000','SHADE RIGHT OF CUTOFF.',
+                         'MARK CUTOFF: 10.0000',
                          'CENTER=0; SD=1','INDIVIDUAL SD: 2.0000',
                          'P(ABOVE)=0.146859'):
             self.assertIn(expected,output)
 
     def test_drawing_shades_lower_tail_and_between_bounds(self):
         for event,bounds,expected in (
-                ('1',['8'],'SHADE LEFT OF CUTOFF.'),
-                ('3',['8','10'],'SHADE BETWEEN THE CUTOFFS.')):
+                ('1',['8'],'MARK CUTOFF: 8.0000'),
+                ('3',['8','10'],'MARK UPPER: 10.0000')):
             output,_ = flow(clt.clt_menu,[
                 '2','','9.3','2','9','1','','1',event]+bounds+['0'])
             self.assertIn(expected,output)
@@ -65,20 +65,12 @@ class CentralLimitTheorem(unittest.TestCase):
         self.assertIn('SD OF x-bar=SE=0.6030',output)
 
     def test_home_menu_routes_to_clt_menu(self):
-        context = {
-            'GUIDES':(),
-            'QUESTION_INDEX':(),
-            'question_lookup':lambda key:None,
-            'launch_route':lambda key:None}
-        with patch.object(c,'menu',side_effect=['9','0']), \
-             patch.object(c,'call') as dispatch:
-            home.quick_main()
-        dispatch.assert_called_once_with('STCLT','clt_menu')
+        with patch.object(c,'menu',return_value='9'):
+            self.assertEqual(home.choose(),('STCLTMNU','clt_menu',()))
 
     def test_clt_is_a_home_menu_choice_on_second_page(self):
-        context = {'GUIDES':(), 'QUESTION_INDEX':()}
         with patch.object(c,'menu',return_value='0') as menu:
-            home.quick_main()
+            home.choose()
         args,kwargs = menu.call_args
         choices = args[1]
         self.assertIn(('9','CLT / SAMPLING DISTRIBUTIONS'),choices)
@@ -104,7 +96,7 @@ class CLTImportPath(unittest.TestCase):
 import sys, builtins
 original = builtins.__import__
 def guarded(name, *args, **kwargs):
-    if name in ('STCLT1','STCLT2','STCLTC','STCLTR','STCI'):
+    if name in ('STCLTMI','STCLTXE','STCLTXE','STCLTR','STCI'):
         raise AssertionError('CLT menu eagerly loaded '+name)
     return original(name, *args, **kwargs)
 builtins.__import__ = guarded

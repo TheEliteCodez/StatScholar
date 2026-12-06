@@ -6,6 +6,30 @@ import unittest
 ROOT=Path(__file__).resolve().parent.parent
 
 class RegressionMemory(unittest.TestCase):
+    def test_definition_after_fit_does_not_load_statistics_menu_module(self):
+        code=r'''
+import builtins,contextlib,io,sys
+import STAT1,STCORE as c
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+    assert name!='STPCT','Regression definitions loaded the statistics menu'
+    return original(name,*args,**kwargs)
+builtins.__import__=guarded
+c.view=lambda title,rows:None
+inputs=['16','1','1','5','1','2','2','4','3','5','4','4','5','5','','','.05',
+        '10','6','1','0','0','0','0','0']
+pending=iter(inputs)
+builtins.input=lambda prompt='':next(pending)
+with contextlib.redirect_stdout(io.StringIO()) as output:STAT1.main()
+assert not list(pending)
+assert 'FITS A STRAIGHT LINE' in output.getvalue(),output.getvalue()
+assert not c.topic_modules() and not c._call_depth
+print('LIGHTWEIGHT_DEFINITION_AFTER_FIT_PASS')
+'''
+        run=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,capture_output=True,text=True,timeout=30)
+        self.assertEqual(run.returncode,0,run.stdout[-2000:]+run.stderr)
+        self.assertIn('LIGHTWEIGHT_DEFINITION_AFTER_FIT_PASS',run.stdout)
+
     def test_scatter_tick_values_align_with_axes_and_unit_labels(self):
         from unittest.mock import patch
         from test_graph_expansion import ExpandedGraphs
@@ -63,9 +87,9 @@ def guarded(name,*args,**kwargs):
 builtins.__import__=guarded;c.wait_key=lambda:'right'
 data=['1','4','1','2','2','4','3','5','4','4','x','y','.05']
 for name,answers in [
-    ('STREGIN',[]),('STREG',data),('STTCRIT',data),('STREGWK',data),
+    ('STREGSES',[]),('STREG',data),('STTCRIT',data),('STREGWK',data+['6']),
     ('STREGPR',data+['3']),('STGSCAT',data+['2']),
-    ('STREGTXT',data+['2']),('STGRT',data+['8','1']),('STREGDEF',None)]:
+    ('STREGSES',data+['2']),('STGRT',data+['10','4','1']),('STREGD1',None)]:
     target[0]=name
     pending=iter(['16','2'] if answers is None else ['16','1']+answers)
     builtins.input=lambda prompt='':next(pending)

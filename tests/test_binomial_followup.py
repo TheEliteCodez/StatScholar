@@ -13,7 +13,7 @@ from math import comb
 import unittest
 from unittest.mock import patch
 import STCORE as c
-import STBWORD as wording
+import STBEXTRA as wording
 import STBINFO2 as info
 import followup as info3
 

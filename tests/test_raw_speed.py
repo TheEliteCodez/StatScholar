@@ -19,7 +19,7 @@ counts=[]
 for size in (30,100):
     values=[(i,10) for i in range(size)]
     collections[0]=0
-    stats=c.call('STDMATH','descriptive',values)
+    stats=c.call('STDMATH1','descriptive',values)
     counts.append(collections[0])
     reference=[Fraction(*v) for v in values]
     mean=sum(reference)/size

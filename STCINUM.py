@@ -1,83 +1,28 @@
-import math
 import STCORE as c
-from STZCRIT import _validate_confidence, z_critical
-def proportion_margin_error(successes,n,confidence):
-  _validate_counts(successes,n)
-  estimate = successes/n
-  critical = z_critical(confidence)
-  se = math.sqrt(estimate*(1-estimate)/n)
-  return estimate,se,critical,critical*se
-def mean_margin_error(sigma,n,confidence):
-  if sigma < 0 or n < 1:
-    raise ValueError('POPULATION SD MUST BE NONNEGATIVE AND n MUST BE POSITIVE')
-  critical = z_critical(confidence)
-  se = sigma/math.sqrt(n)
-  return se,critical,critical*se
-def one_proportion(successes, n, confidence):
-  _validate_counts(successes,n)
-  p_hat = successes/n
-  critical = z_critical(confidence)
-  se = math.sqrt(p_hat*(1-p_hat)/n)
-  return p_hat, se, critical, (p_hat-critical*se,p_hat+critical*se)
-def one_proportion_estimate(p_hat,n,confidence):
-  _validate_confidence(confidence)
-  if not 0 <= p_hat <= 1 or n < 1:
-    raise ValueError('USE 0 <= p-hat <= 1 AND POSITIVE SAMPLE SIZE')
-  critical=z_critical(confidence)
-  se=math.sqrt(p_hat*(1-p_hat)/n)
-  return p_hat,se,critical,(p_hat-critical*se,p_hat+critical*se)
-def proportion_margin_error_estimate(p_hat,n,confidence):
-  estimate,se,critical,interval=one_proportion_estimate(p_hat,n,confidence)
-  return estimate,se,critical,critical*se
-def panic_proportion(successes, n, confidence, population_size=1000000, reference=None):
-  _validate_counts(successes,n)
-  _validate_confidence(confidence)
-  if population_size < 1:
-    raise ValueError('POPULATION SIZE N MUST BE POSITIVE')
-  if reference is not None and not 0 <= reference <= 1:
-    raise ValueError('CLAIMED PROPORTION MUST BE BETWEEN 0 AND 1')
-  estimate,se,critical,interval = one_proportion(successes,n,confidence)
-  return {
-    'estimate':estimate,
-    'se':se,
-    'critical':critical,
-    'interval':interval,
-    'successes':successes,
-    'failures':n-successes,
-    'sample_size':n,
-    'population_size':population_size,
-    'success_ok':successes >= 10,
-    'failure_ok':n-successes >= 10,
-    'independence_ok':n <= 0.05*population_size,
-    'reference':reference,
-    'reference_in_interval':reference is not None and
-      interval[0] <= reference <= interval[1]
-  }
-def two_proportions(x1,n1,x2,n2,confidence):
-  _validate_counts(x1,n1)
-  _validate_counts(x2,n2)
-  p1, p2 = x1/n1, x2/n2
-  se = math.sqrt(p1*(1-p1)/n1+p2*(1-p2)/n2)
-  critical = z_critical(confidence)
-  difference = p1-p2
-  return difference, se, critical, (difference-critical*se,difference+critical*se)
-def one_mean(mean, sd, n, confidence):
-  _validate_mean_data(sd,n)
-  critical = c.call('STTCRIT','t_critical',confidence,n-1)
-  se = sd/math.sqrt(n)
-  return mean, se, critical, (mean-critical*se,mean+critical*se)
-def two_means(mean1,sd1,n1,mean2,sd2,n2,confidence):
-  _validate_mean_data(sd1,n1)
-  _validate_mean_data(sd2,n2)
-  se1, se2 = sd1*sd1/n1, sd2*sd2/n2
-  se = math.sqrt(se1+se2)
-  degrees = (se1+se2)*(se1+se2)/(se1*se1/(n1-1)+se2*se2/(n2-1))
-  critical = c.call('STTCRIT','t_critical',confidence,degrees)
-  difference = mean1-mean2
-  return difference, se, critical, degrees, (difference-critical*se,difference+critical*se)
-def _validate_counts(successes,n):
-  if n < 1 or successes < 0 or successes > n:
-    raise ValueError('USE 0 <= SUCCESS COUNT <= SAMPLE SIZE')
-def _validate_mean_data(sd,n):
-  if sd < 0 or n < 2:
-    raise ValueError('SD MUST BE NONNEGATIVE AND n MUST BE AT LEAST 2')
+from STCIUI import _read_number,_read_confidence,_show_result,_result
+def _one_proportion(defer=False):
+ x=c.read_int('NUMBER WITH EVENT (successes x): ')
+ n=c.read_int('SAMPLE SIZE (n): ')
+ confidence=_read_confidence()
+ estimate,se,critical,interval=c.call('STCICALC','one_proportion',x,n,confidence)
+ warning='CHECK NORMAL APPROXIMATION: n*p-hat AND n*(1-p-hat) >= 10.'if min(estimate*n, (1-estimate)*n)<10 else None
+ return _result(defer,'ONE-PROPORTION z INTERVAL',estimate,se,critical,interval,confidence,warning=warning,estimate_label='p-hat',parameter='POPULATION PROPORTION p',critical_label='z*',input_summary=['INPUT CHECK: x=%d WITH EVENT; n=%d TOTAL'% (x,n)],work=['p-hat=x/n=%d/%d=%.10g'% (x,n,estimate)]+c.call('STCIWK','prop_se',estimate,n,se))
+def _one_proportion_estimate(defer=False):
+ context=input('EVENT / GROUP LABEL (ENTER=SKIP): ').strip()
+ estimate=_read_number('SAMPLE PROPORTION p-hat (DECIMAL OR PERCENT): ')
+ n=c.read_int('SAMPLE SIZE (n): ')
+ confidence=_read_confidence()
+ estimate,se,critical,interval=c.call('STCICALC','one_proportion_estimate',estimate,n,confidence)
+ success=estimate*n
+ failure= (1-estimate)*n
+ warning='CHECK NORMAL APPROXIMATION: n*p-hat AND n*(1-p-hat) >= 10.'if min(success,failure)<10 else None
+ return _result(defer,'ONE-PROPORTION z INTERVAL FROM p-hat',estimate,se,critical,interval,confidence,warning=warning,estimate_label='p-hat',parameter='POPULATION PROPORTION p',critical_label='z*',input_summary=['INPUT CHECK: p-hat=%.4f; n=%d TOTAL'% (estimate,n),'CONTEXT: '+ (context or'population proportion')],work=c.call('STCIWK','prop_se',estimate,n,se))
+def _two_proportions(defer=False):
+ x1=c.read_int('GROUP 1 NUMBER WITH EVENT (x1): ')
+ n1=c.read_int('GROUP 1 TOTAL SAMPLED (n1): ')
+ x2=c.read_int('GROUP 2 NUMBER WITH EVENT (x2): ')
+ n2=c.read_int('GROUP 2 TOTAL SAMPLED (n2): ')
+ confidence=_read_confidence()
+ estimate,se,critical,interval=c.call('STCICALC','two_proportions',x1,n1,x2,n2,confidence)
+ warning='CHECK SUCCESS/FAILURE COUNTS >= 10 IN BOTH GROUPS.'if min(x1,n1-x1,x2,n2-x2)<10 else None
+ return _result(defer,'TWO-PROPORTION z INTERVAL',estimate,se,critical,interval,confidence,summary_inputs=['x1=%d'%x1,'n1=%d'%n1,'x2=%d'%x2,'n2=%d'%n2],warning=warning,estimate_label='p1-hat - p2-hat',parameter='GROUP 1 - GROUP 2 PROPORTION DIFFERENCE',critical_label='z*',input_summary=['INPUT CHECK: GROUP 1 %d/%d; GROUP 2 %d/%d'% (x1,n1,x2,n2),'INTERVAL DIRECTION: p1 - p2'],work=['PE=x1/n1-x2/n2=%d/%d-%d/%d=%.10g'% (x1,n1,x2,n2,estimate)]+c.call('STCIWK','prop_two',x1/n1,n1,x2/n2,n2,se))

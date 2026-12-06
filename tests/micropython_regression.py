@@ -48,7 +48,7 @@ datasets=[[(248,25.36),(680,47.6),(286,29.02),(906,70.42),(453,35.71),(907,69.49
 for index in range(5):
   points=datasets[index] if index<4 else [(i,2*i+3+i%2) for i in range(100)]
   plot.n=len(points)
-  answers=['16','1','1',str(len(points))]+[str(v) for pair in points for v in pair]+['pages','dollars','.05','2','6','7','11','0','0','0']
+  answers=['16','1','1',str(len(points))]+[str(v) for pair in points for v in pair]+['pages','dollars','.05','2','10','2','10','3','10','8','0','0','0']
   points=None
   # Consume simulated keystrokes so the fixture does not retain a second raw data set.
   builtins.input=lambda prompt='':answers.pop(0)

@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 import STCHIM as chi
 import STREG as reg
-import STREGIO as ui
+from STREGPR import predict
+import STGRAPH as ui
 
 ROOT=Path(__file__).resolve().parent.parent
 POINTS=list(zip([2008,2010,2012,2014,2016,2018,2020,2022],
@@ -25,7 +26,7 @@ class NumericalTests(unittest.TestCase):
         result=reg.fit(BOOKS)
         self.assertAlmostEqual(result['slope'],.06895963765320982,14)
         self.assertAlmostEqual(result['intercept'],3.0285501042589686,12)
-        self.assertAlmostEqual(reg.predict(result,451),34.1293466858566,12)
+        self.assertAlmostEqual(predict(result,451),34.1293466858566,12)
         with patch('builtins.input',side_effect=['4','2','451']),patch.object(ui.c,'view') as view:
             ui.rounded_prediction(result,'dollars')
         lines=view.call_args.args[1]
@@ -80,8 +81,8 @@ class NumericalTests(unittest.TestCase):
         self.assertAlmostEqual(r['slope'],25.69047619047619,11)
         self.assertAlmostEqual(r['rc'],.7067344007306537,6)
         self.assertAlmostEqual(r['p'],3.95377995824197e-6,10)
-        self.assertAlmostEqual(reg.predict(r,2021),372.392857142857,9)
-        self.assertAlmostEqual(435-reg.predict(r,2022),36.916666666667,9)
+        self.assertAlmostEqual(predict(r,2021),372.392857142857,9)
+        self.assertAlmostEqual(435-predict(r,2022),36.916666666667,9)
 
     def test_regression_changed_pairs_and_degenerate_data(self):
         r=reg.fit([(1,8),(2,6),(3,4),(4,2)])
@@ -104,7 +105,7 @@ import builtins,contextlib,io,sys,types,weakref,gc
 import STAT1,STCORE as c
 original=builtins.__import__;refs=[];phase=['fit'];seen=[]
 def guarded(name,*args,**kwargs):
-    if name=='STWORK':raise AssertionError('Regression imported STWORK')
+    if name=='STTBALL':raise AssertionError('Regression imported STTBALL')
     if name=='STREG' and phase[0]!='fit':raise AssertionError('Prediction reimported fit module')
     module=original(name,*args,**kwargs)
     if name in ('STREG','STTCRIT'):
@@ -134,7 +135,7 @@ cases=[books,['2','1','2'],['1','3','1','3','2','3','3','3'],['1','3','1','2','2
 for repeat in range(2):
     for data in cases:
         phase[0]='fit'
-        pending=iter(['16','1']+data+['x','y','.05','5','9','4','2','451','3','451','4','451','30','1','0','0','0'])
+        pending=iter(['16','1']+data+['x','y','.05','6','10','1','10','5','4','2','451','3','451','4','451','30','6','0','0','0'])
         builtins.input=lambda prompt='':next(pending)
         with contextlib.redirect_stdout(io.StringIO()) as output:STAT1.main()
         assert not list(pending)
@@ -155,7 +156,7 @@ c.wait_key=lambda:'right';viewer=c.view
 base=['1','8','2008','55','2010','95','2012','141','2014','182','2016','227','2018','273','2020','338','2022','435','year','billion kWh','.05']
 books=['1','9','248','25.36','680','47.6','286','29.02','906','70.42','453','35.71','907','69.49','838','54.66','301','18.07','434','25.38','pages','dollars','.05']
 cases=[
-('Home regression',['16','1']+books+['9','4','2','451','3','451','10','6','0','0','0','0','0'],['yhat=0.06896*x + 3.029','PREDICTED y=34.13','34.12934669','PREDICTED y WHEN x=0']),
+('Home regression',['16','1']+books+['10','5','4','2','451','3','451','10','6','6','0','0','0','0','0'],['yhat=0.06896*x + 3.029','PREDICTED y=34.13','34.12934669','PREDICTED y WHEN x=0']),
 ('Regression definitions before data',['16','2','1','0','0','0','0'],['FITS A STRAIGHT LINE']),
 ('Study regression definitions',['6','7','7','8','0','0','0','0','0'],['OBSERVED MINUS PREDICTED']),
 ('Search regression definitions',['6','7','5','slope','1','0','0','0','0','0'],['m=b IS SLOPE']),
@@ -164,7 +165,7 @@ cases=[
 ('GOF probabilities',['15','5','','1','.05','3','10','20','30','3','1/6','1/3','.5','0','0','0'],['chi-square=SUM((O-E)^2/E)=0']),
 ('Vote table',['15','6','','1','.01','2','2','170','185','130','115','0','0'],['E=355*300/600=177.5','FAIL TO REJECT H0']),
 ('Walking table',['15','6','','1','.05','2','3','35','62','20','21','65','33','0','0'],['chi-square=SUM((O-E)^2/E)=6.743080512','REJECT H0']),
-('Regression',['4','8']+base+['2','3','2021','4','2022','435','5','1','0','0','0'],['r^2=0.9767665359','372.3928571','36.91666667','SCATTERPLOT']),
+('Regression',['4','8']+base+['2','3','2021','4','2022','435','10','1','6','0','0','0'],['r^2=0.9767665359','372.39286','36.91666667','SCATTERPLOT']),
 ('Hypothesis link',['15','7']+base+['0','0','0'],['r^2=0.9767665359']),
 ('Graph link',['5','1']+base+['2','0','0','0'],['SCATTERPLOT'])]
 for name,answers,expected in cases:

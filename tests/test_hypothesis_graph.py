@@ -6,12 +6,29 @@ import types
 import unittest
 from unittest.mock import patch
 
+import STAT1
 import STCORE as c
 import STHYRES as output
 import STHTPLOT as graph
 import STGPEN as pen
-import STHTLAB as labeler
+import STHTHEAD as labeler
+import STHTAX as axislabeler
 import STGINK as glyphs
+
+
+class NativeHeadingWidth(unittest.TestCase):
+    def test_rejection_captions_fit_the_calculator_screen(self):
+        import types
+        import STHTHEAD
+        for alternative in ('<','>','!='):
+            rows=[]
+            plot=types.SimpleNamespace(color=lambda *args:None,
+                                       text_at=lambda row,text,align:rows.append((row,text)))
+            setup={'alternative':alternative,'alpha':.05}
+            with patch.dict(sys.modules,ti_plotlib=plot):
+                STHTHEAD.heading(setup,{'ts':2.8,'df':None},.0047,(-1.96,1.96),'alpha')
+            self.assertIn((11,'alpha=0.05'),rows)
+            self.assertTrue(all(len(text)<=30 for row,text in rows),rows)
 
 
 class Plot(types.ModuleType):
@@ -53,12 +70,22 @@ class HypothesisGraph(unittest.TestCase):
 
     def test_both_screens_show_rejection_first_and_stop_when_back_is_pressed(self):
         setup,result=self.setup_values()
-        with patch.object(graph,'show',side_effect=['next','next']) as show:
-            self.assertEqual(graph.screens(setup,result,.02,(1.645,)),'next')
-        self.assertEqual([call.args[-1] for call in show.call_args_list],['alpha','p'])
-        with patch.object(graph,'show',return_value='back') as show:
-            self.assertEqual(graph.screens(setup,result,.02,(1.645,)),'back')
-        self.assertEqual(show.call_count,1)
+        for actions,expected in [(('next','next'),['alpha','p']),(('back',),['alpha'])]:
+            regions=[]
+            actions=iter(actions)
+            def dispatch(module,function,*args):
+                if (module,function)==('STHTPLOT','curve'):
+                    regions.append(args[-1])
+                    return 4
+                if (module,function) in (('STHTHEAD','prepare'),('STHTAR','prepare')):
+                    return []
+                if (module,function)==('STGKEY','wait'):
+                    return next(actions)
+            result_action='next' if len(expected)==2 else 'back'
+            with patch.object(c,'call',side_effect=dispatch):
+                from STHTRUN import run
+                self.assertEqual(run(setup,result,.02,(1.645,),('alpha','p')),result_action)
+            self.assertEqual(regions,expected)
 
     def test_direct_label_boxes_do_not_overlap_for_close_negative_and_two_tailed_marks(self):
         for alt,statistic in [('>',1.6356),('<',-2.1),('!=',2.3),('!=',0)]:
@@ -66,7 +93,7 @@ class HypothesisGraph(unittest.TestCase):
             p,cv,reject=output.inference(statistic,.05,alt,9)
             for region in ('p','alpha'):
                 plt=Plot()
-                with patch.dict(sys.modules,ti_plotlib=plt,STHTLAB=labeler,STGPEN=pen,STGINK=glyphs),patch.object(labeler,'tag',wraps=labeler.tag) as tags:
+                with patch.dict(sys.modules,ti_plotlib=plt,STHTHEAD=labeler,STHTAX=axislabeler,STGPEN=pen,STGINK=glyphs),patch.object(labeler,'tag',wraps=labeler.tag) as tags:
                     graph.show(setup,result,p,cv,region)
                 boxes=tags.call_args_list[0].args[-1]
                 for i,(left,right,top,bottom) in enumerate(boxes):
@@ -85,7 +112,7 @@ class HypothesisGraph(unittest.TestCase):
                 setup,result=self.setup_values(alt,df)
                 p,cv,reject=output.inference(2,.05,alt,df)
                 plt=Plot()
-                with patch.dict(sys.modules,ti_plotlib=plt,STHTLAB=labeler,STGPEN=pen,STGINK=glyphs),patch.object(glyphs,'ink',wraps=glyphs.ink) as shared_ink,patch.object(labeler,'ink',wraps=labeler.ink) as ink,patch.object(labeler,'tag',wraps=labeler.tag) as tags:
+                with patch.dict(sys.modules,ti_plotlib=plt,STHTHEAD=labeler,STHTAX=axislabeler,STGPEN=pen,STGINK=glyphs),patch.object(glyphs,'ink',wraps=glyphs.ink) as shared_ink,patch.object(axislabeler,'ink',wraps=axislabeler.ink) as ink,patch.object(labeler,'tag',wraps=labeler.tag) as tags:
                     self.assertTrue(graph.show(setup,result,p,cv))
                 extent=max(3.5,2.7,max(abs(v) for v in cv)+.7)
                 blue=[points for rgb,points in plt.fills if rgb==pen.BLUE]
@@ -112,7 +139,7 @@ class HypothesisGraph(unittest.TestCase):
         for alt in ('<','>','!='):
             setup,result=self.setup_values(alt,9);result['ts']=.3
             p,cv,reject=output.inference(.3,.05,alt,9);plt=Plot()
-            with patch.dict(sys.modules,ti_plotlib=plt,STHTLAB=labeler,STGPEN=pen,STGINK=glyphs),patch.object(glyphs,'ink',wraps=glyphs.ink) as shared_ink,patch.object(labeler,'ink',wraps=labeler.ink) as ink:
+            with patch.dict(sys.modules,ti_plotlib=plt,STHTHEAD=labeler,STHTAX=axislabeler,STGPEN=pen,STGINK=glyphs),patch.object(glyphs,'ink',wraps=glyphs.ink) as shared_ink,patch.object(axislabeler,'ink',wraps=axislabeler.ink) as ink:
                 graph.show(setup,result,p,cv,'alpha')
             extent=max(3.5,max(abs(v) for v in cv)+.7)
             boundary=cv[0] if alt=='<' else cv[-1]
@@ -130,8 +157,7 @@ class HypothesisGraph(unittest.TestCase):
             setup={'parameter':parameter,'null':null,'alpha':.05,'alternative':'>'}
             result={'ts':ts,'df':9 if parameter.startswith('mu') else None,'se':se,'estimate':null+ts*se}
             cv=(1.833113,);plt=Plot()
-            self.assertAlmostEqual(labeler.original(setup,result,ts),result['estimate'])
-            with patch.dict(sys.modules,ti_plotlib=plt,STHTLAB=labeler,STGPEN=pen,STGINK=glyphs),patch.object(glyphs,'ink',wraps=glyphs.ink) as shared_ink,patch.object(labeler,'ink',wraps=labeler.ink) as ink:
+            with patch.dict(sys.modules,ti_plotlib=plt,STHTHEAD=labeler,STHTAX=axislabeler,STGPEN=pen,STGINK=glyphs),patch.object(glyphs,'ink',wraps=glyphs.ink) as shared_ink,patch.object(axislabeler,'ink',wraps=axislabeler.ink) as ink:
                 graph.show(setup,result,.068177,cv)
             extent=max(3.5,abs(ts)+.7,cv[0]+.7)
             labels=[call.args[1] for call in ink.call_args_list+shared_ink.call_args_list]
@@ -170,10 +196,19 @@ class HypothesisGraph(unittest.TestCase):
     def test_graph_step_and_both_review_graph_options(self):
         setup,result=self.setup_values()
         plt=Plot()
-        with patch.dict(sys.modules,ti_plotlib=plt,STHTLAB=labeler,STGPEN=pen,STGINK=glyphs),patch.object(c,'ON_TI',True), \
+        with patch.dict(sys.modules,ti_plotlib=plt,STHTHEAD=labeler,STHTAX=axislabeler,STGPEN=pen,STGINK=glyphs),patch.object(c,'ON_TI',True), \
              patch.object(c,'view',return_value=None) as view, \
              patch.object(c,'menu',side_effect=['11','12','0']):
-            output.show(setup,result)
+            original_call=c.call
+            choices=iter([('test','STHYME','session',(False,)),None])
+            def dispatch(module,function,*args):
+                if (module,function)==('STHYP','choose'):
+                    return next(choices)
+                if (module,function)==('STHYME','session'):
+                    return setup,result,None
+                return original_call(module,function,*args)
+            with patch.object(c,'call',side_effect=dispatch):
+                STAT1.hypothesis()
         self.assertEqual(len(plt.frames),4)
         titles=[call.args[0] for call in view.call_args_list]
         self.assertNotIn('HT 6: DRAW SAMPLING DISTRIBUTION',titles)

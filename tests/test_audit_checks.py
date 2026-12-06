@@ -40,7 +40,7 @@ def capture(function,answers):
 
 class AuditRegressions(unittest.TestCase):
     def test_definition_pages_reach_every_wrapped_line(self):
-        import STSTUDY as STREF, STCORE
+        import STSTHELP as STREF, STCORE
         for entries in (STREF.SAMPLING_DEFINITIONS, STREF.MEASUREMENT_DEFINITIONS,
                         STREF.STUDY_DEFINITIONS):
             for title, definition in entries:
@@ -67,7 +67,7 @@ class AuditRegressions(unittest.TestCase):
                  (['4','0'], 'outlier'),
                  (['5','convienience','1','0','0'], 'convenience sample')]
         for keys, expected in cases:
-            with patch('builtins.input', side_effect=keys), patch.object(STREF, 'definition_pages') as show, contextlib.redirect_stdout(io.StringIO()):
+            with patch('builtins.input', side_effect=keys), patch('STSTHELP.definition_pages') as show, contextlib.redirect_stdout(io.StringIO()):
                 STREF.definitions_menu()
             self.assertEqual(show.call_args.args[0], expected)
 
@@ -143,9 +143,6 @@ class AuditRegressions(unittest.TestCase):
         self.assertIn('CAN BE PROBABILITY=NO',str(out))
         out,_=capture(lambda:s.unusual_result(s.as_ratio('.050000000000000001')),['','1'])
         self.assertIn('UNUSUAL=NO',str(out))
-        for p,want in [('.5','YES'),('.3','NO')]:
-            out,_=capture(s.symmetry_session,['20','4','16',p,'1'])
-            self.assertIn('EQUAL='+want,str(out))
         self.assertEqual(s.binomial_shape(s.as_ratio('.50000000000000001')),'LEFT SKEW')
 
 
@@ -205,7 +202,7 @@ for repeat in range(5):
   assert not STCORE.topic_modules()
  assert all(ref() is None for ref in refs)
 try:
- STCORE.call('STCOMB','does_not_exist')
+ STCORE.call('STCLTXE','does_not_exist')
 except AttributeError:
  pass
 assert not STCORE.topic_modules()
@@ -233,6 +230,18 @@ print('PASS')
             with patch.object(STCORE,'HAS_KEYS',True),patch.object(STCORE,'KEY_STYLE','scan'), \
                  patch.object(STCORE,'get_key',return_value=code,create=True):
                 self.assertEqual(STCORE.wait_key(),'enter' if code==105 else 'esc')
+
+    def test_evo_key_entry_avoids_loads_and_collection(self):
+        import gc
+        import STCORE
+        with patch.object(STCORE,'HAS_KEYS',True),patch.object(STCORE,'KEY_STYLE','scan'), \
+             patch.object(STCORE,'_LAST_RAW',None), \
+             patch.object(STCORE,'get_key',side_effect=[0,92,0,84,0,105],create=True), \
+             patch.object(STCORE,'call') as dispatch,patch.object(gc,'collect') as collect, \
+             contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(STCORE.read_choice(),'16')
+        dispatch.assert_not_called()
+        collect.assert_not_called()
 
     def test_ce_wait_key_only_import_and_navigation(self):
         code="import sys,types; ti=types.ModuleType('ti_system'); keys=iter([4,3,1,2,9]); ti.wait_key=lambda:next(keys); sys.modules['ti_system']=ti; import STCORE; assert STCORE.ON_TI and not STCORE.HAS_KEYS; STCORE.HAS_KEYS=True; STCORE.view('CE ARROWS',[str(k) for k in range(10)])"
@@ -263,12 +272,9 @@ print('PASS')
         self.assertIn('P(8)=0.000015',str(out))
         self.assertIn('P(8)=0.00%',str(out))
         self.assertEqual(prompts.count('HOW MANY TRIALS n: '),1)
-        # B12 uses the same bounded viewer for its optional bar table.
-        out,_=capture(s.shape_session,['148','1','.25','Y','N','0'])
-        self.assertIn('ROWS 9..16/149',str(out))
 
     def test_large_dice_against_independent_convolution(self):
-        import STDICE
+        import STGDIAG
         # Desktop oracle can use larger lists; production uses scalar sums.
         for n in (17,25,40):
             counts=[1]
@@ -278,18 +284,18 @@ print('PASS')
                     for face in range(1,7):updated[i+face]+=count
                 counts=updated
             for cutoff in (n-1,n,3*n,6*n,6*n+1):
-                self.assertEqual(STDICE.dice_event_count(n,'2',cutoff),
+                self.assertEqual(STGDIAG.dice_event_count(n,'2',cutoff),
                                  counts[cutoff] if cutoff<len(counts) else 0)
-                self.assertEqual(STDICE.dice_event_count(n,'3',cutoff),sum(counts[:cutoff+1]))
-                self.assertEqual(STDICE.dice_event_count(n,'4',cutoff),sum(counts[cutoff:]))
+                self.assertEqual(STGDIAG.dice_event_count(n,'3',cutoff),sum(counts[:cutoff+1]))
+                self.assertEqual(STGDIAG.dice_event_count(n,'4',cutoff),sum(counts[cutoff:]))
 
     def test_allocation_limits_and_home_shortcuts(self):
-        import STCORE,STAT1,STCOUNT
+        import STCORE,STAT1,STSAMP1
         result=[]
         capture(lambda:result.append(STCORE.read_size('ROWS: ',25)),['101','26','25'])
         self.assertEqual(result,[25])
         with self.assertRaisesRegex(ValueError,'MAX 25'):
-            STCOUNT.hyper_distribution(200,100,100)
+            STSAMP1.hyper_distribution(200,100,100)
         # Bound checking occurs before any row/sector storage is constructed.
         fixtures=[(s.frequency_session,['26','1','2','1','1']),
                   (s.category_session,['61','1','ONLY','1','0']),
@@ -305,8 +311,8 @@ print('PASS')
 
     def test_runtime_has_no_test_only_binomial_or_guide_fixture(self):
         import ast
-        for filename,removed in [('STBINOM.py',{'bin_pdf','bin_cdf','read_binomial','binomial_probs','binomial_event'}),
-                                 ('STDICE.py',{'dice_sum_counts'})]:
+        for filename,removed in [('STBEXTRA.py',{'bin_pdf','bin_cdf','read_binomial','binomial_probs','binomial_event'}),
+                                 ('STGDIAG.py',{'dice_sum_counts'})]:
             tree=ast.parse(Path(__file__).resolve().parent.parent.joinpath(filename).read_text())
             self.assertFalse(removed.intersection(n.name for n in tree.body if isinstance(n,ast.FunctionDef)))
         self.assertFalse(Path(__file__).resolve().parent.parent.joinpath('STREF.py').exists())

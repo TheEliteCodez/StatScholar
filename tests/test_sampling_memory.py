@@ -38,7 +38,7 @@ import builtins,contextlib,io,sys
 import STAT1,STCORE
 original=builtins.__import__
 def guarded(name,*args,**kwargs):
- if name in ('STCOUNT','STBMATH'): raise AssertionError('Unneeded heavy import: '+name)
+ if name in ('STCOUNT','STBHELP'): raise AssertionError('Unneeded heavy import: '+name)
  return original(name,*args,**kwargs)
 builtins.__import__=guarded
 STCORE.view=lambda title,lines:print(title,list(lines))

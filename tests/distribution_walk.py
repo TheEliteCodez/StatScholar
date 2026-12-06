@@ -5,7 +5,7 @@ from menu_walk import Walker
 
 def main():
     walker=Walker()
-    walker.queue=[['1'],['2'],['7'],['8'],['3','14'],['4','3'],['9'],['3','4','1']]
+    walker.queue=[['1'],['2'],['7'],['8'],['3','3'],['4','3'],['9'],['3','2']]
     original_choose=walker.choose
     original_read=walker.read
     parents=('STAT1','PROB: WHAT DOES IT ASK?','GRAPHS / DATA SHAPE',

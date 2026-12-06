@@ -5,8 +5,8 @@ import legacy_ci as ci
 import STCORE as c
 import STDIST as distributions
 import STCLT as clt
-import STTASKS as tasks
-import STSTUDY as study
+import STEXPER as tasks
+import STSTU1 as study
 import STSTU2 as concepts
 from test_expansion import flow
 
@@ -132,7 +132,7 @@ class TestTwoDistributionTools(unittest.TestCase):
             '3', '1', '218', '11', '40', '95%', '220', '0'])
         self.assertIn('ONE-MEAN CLAIM CHECK', output)
         self.assertIn('REFERENCE IS INSIDE THE CI.', output)
-        self.assertIn('INTERVAL INCLUSION DOES NOT PROVE THE CLAIM TRUE.', output)
+        self.assertNotIn('INTERVAL INCLUSION DOES NOT PROVE THE CLAIM TRUE.', output)
         output, _ = flow(ci.confidence_menu, [
             '3', '1', '218', '11', '40', '95%', '230', '0'])
         self.assertIn('REFERENCE IS OUTSIDE THE CI.', output)
@@ -193,17 +193,14 @@ class TestTwoDistributionTools(unittest.TestCase):
         self.assertIn('p-hat=x/n', show.call_args.args[1])
 
     def test_home_routes_to_normal_and_uniform_tools(self):
-        import STHOME
-        for key,module,func in [('1','STNDIST','normal_menu'),('7','STUNIF','uniform_menu')]:
-            with patch.object(c,'menu',side_effect=[key,'0']), patch.object(c,'call') as dispatch:
-                STHOME.quick_main()
-            dispatch.assert_called_once_with(module,func)
+        import STCIMEAN
+        for key,module,func in [('1','STNOBS','normal_menu'),('7','STUNIF','uniform_menu')]:
+            with patch.object(c,'menu',return_value=key):
+                self.assertEqual(STCIMEAN.choose(),(module,func,()))
 
     def test_study_menu_routes_to_statistical_concepts(self):
-            with patch.object(c, 'menu', side_effect=['9', '0']), \
-                    patch.object(c, 'call') as dispatch:
-                study.study_menu()
-            dispatch.assert_called_once_with('STSTU2','statistical_concepts')
+        with patch.object(c,'menu',return_value='9'):
+            self.assertEqual(study.choose(),('solve','STSTU2','statistical_concepts',()))
 
 
 if __name__ == '__main__':

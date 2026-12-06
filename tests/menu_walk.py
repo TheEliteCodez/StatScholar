@@ -54,7 +54,7 @@ class Walker:
         if event != 'call' or frame.f_globals.get('__name__') not in self.sizes:
             return
         # Observe helper imports, not every scalar operation while paging work.
-        if (frame.f_globals.get('__name__') in ('STWORK','STDWK','STEFMT','STEXACT','STREGWK')
+        if (frame.f_globals.get('__name__') in ('STTBALL','STDWK','STEFMT','STEXACT','STREGWK')
                 and frame.f_code.co_name!='<module>'):
             return
         names = tuple(n for n in sys.modules if n in self.sizes)

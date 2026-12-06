@@ -18,7 +18,8 @@ and graphing together in one calculator program: **STAT1**.
 - **Regression and correlation:** fitted equations, predictions, residuals,
   correlation tests, and contextual interpretations of r-squared.
 - **Graphs and worked solutions:** labeled plots, rejection regions, p-value
-  shading, substituted calculations, and drawing guidance where supported.
+  shading and substituted calculations. Solver answer pages keep results,
+  worked calculations, and conclusions without calculator walkthroughs or help text.
 - **Study tools:** definitions, statistical concepts, and rules and formulas.
 
 ## Install on the calculator
@@ -30,11 +31,16 @@ and graphing together in one calculator program: **STAT1**.
    your calculator. Use it to transfer **all root files matching `ST*.py`**
    together, keeping their names. This includes `STAT1.py` and its supporting
    modules. Leave `tests/` and repository documentation on your computer.
-4. Restart the calculator's Python environment and run **STAT1**.
+4. Restart the calculator's Python environment and run **STAT1**. The Home
+   screen shows revision **261205-R23** for this 183-module version.
 
 The program runs directly from the source files. No build step or separate
 package is required. Keep the complete module set together when installing
 or updating.
+
+For a memory reading, transfer **EVORAM.py** separately and run it after
+restarting Python. It shows free, used, and total Python memory in bytes.
+Delete EVORAM from the calculator when finished; StatScholar does not use it.
 
 ## Find a calculator
 
@@ -65,9 +71,31 @@ Clear where supported.
 
 ### Common workflows
 
+- **Cards:** Home **3 > 1**. For a seven or a heart, choose **3 A OR B**,
+  then **1 NUMBER / RANK > 1 EXACTLY**, enter **7**, and choose
+  **4 SUIT / COLOR / COIN SIDE > 1 HEARTS** for the second event.
+  Single-card results show the counting formula and substituted values.
+  Use **9 HAND: MULTIPLE COUNT CONDITIONS** for several requirements on one
+  hand, or **10 ORDERED DRAWS / SEQUENCE** when draw order matters. Both support
+  replacement choices and **SHOW WORK**. Count conditions can overlap: a seven
+  of hearts matches both hearts and sevens. Choose exactly, at least, at most,
+  or a range according to the question. A separate seven outside hearts and
+  spades can be entered as `7 AND NOT HEARTS AND NOT SPADES`.
+- **Dice:** Home **3 > 2** for one or multiple dice.
+- **Defective items / Box:** Home **3 > 3**. Choose without replacement,
+  replacement after each draw, or an existing probability table.
+- **One-way ANOVA:** Home **15 > 10**. Enter alpha and each group's raw
+  measurements or mean, sample SD, and size. Review the F test, ANOVA table,
+  worked calculations, and rejection/p-value graphs; change alpha without
+  re-entering the groups.
 - **Fit a regression line:** Home **16 > 1**. Enter paired data manually or
-  import paired TI lists. Review the equation and calculations, then use the
-  results menu for predictions, rounding, fitted-line plots, and residuals.
+  import paired TI lists. The first page gives the equation, r, r* (critical r),
+  significance, slope and r-squared. Results **3** gives the textbook best
+  prediction, **4** the residual, **5** slope/r-squared interpretations, and
+  **6 SHOW WORK** the full calculations. Use **7** to remove paired rows and
+  refit, **8** to compare the fits, and **9** to restore the original data.
+  **10 MORE TOOLS** retains the paired work table, graph choices, rounding,
+  definitions, and ordinary fitted-line prediction.
 - **Test goodness of fit:** Home **15 > 5**. Enter observed counts and choose
   equal expectations, expected counts, or supplied probabilities.
 - **Test independence:** Home **15 > 6**. Enter the observed contingency table
@@ -106,6 +134,7 @@ routes.
 | --- | --- |
 | `STAT1.py` | Program entry point |
 | Other root `ST*.py` files | Calculator modules; transfer together with `STAT1.py` |
+| `EVORAM.py` | Optional Python memory diagnostic |
 | `tests/` | Desktop regression tests, workflow replays, and development utilities |
 | `LICENSE` | Usage and distribution terms |
 

@@ -49,7 +49,7 @@ import STAT1,STCORE as c
 original=builtins.__import__;refs=[];graphs=[]
 stages=('STCHI','STCHIM','STCHRES','STCHITI','STTCRIT','STVDISP')
 def guarded(name,*args,**kwargs):
-    if name in ('STGCURV','STGPEN','STWORK'):raise AssertionError('Large helper imported by chi-square: '+name)
+    if name in ('STGCURV','STGPEN','STTBALL'):raise AssertionError('Large helper imported by chi-square: '+name)
     if name=='STGCHI':
         gc.collect()
         assert not any(n in sys.modules for n in stages),c.topic_modules()
@@ -95,7 +95,8 @@ with contextlib.redirect_stdout(io.StringIO()):
             assert not c.topic_modules(),c.topic_modules()
 assert len(graphs)==48,len(graphs)
 assert len(frames)==48,len(frames)
-assert pages.count('TI-84 CHI-SQUARE STEPS')==12,pages
+assert 'TI-84 CHI-SQUARE STEPS' not in pages,pages
+assert pages.count('CHI-SQUARE TEST')==12,pages
 print('CHI_MEMORY_PASS')
 '''
         run=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,capture_output=True,text=True,timeout=60)

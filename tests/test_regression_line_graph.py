@@ -54,12 +54,18 @@ class RegressionLineGraph(unittest.TestCase):
 
     def test_menu_routes_all_four_graph_modes(self):
         calls=[]
+        choices=iter(['2','L','R','S','0'])
         def dispatch(module,function,*args):
             if module=='STREGIN':return [(1,2),(2,4),(3,5)],'x','y',.05
             if module=='STREG':return {'intercept':1,'slope':2,'r':None}
+            if module=='STREGANS':return ('ANSWERS',[])
+            if module=='STREGRTE':
+                import STREGRTE
+                return STREGRTE.route(*args)
+            if module=='STREGNAV':return next(choices)
             if module=='STGSCAT':calls.append(args);return True
-        with patch.object(c,'call',side_effect=dispatch),patch.object(c,'menu',side_effect=['2','6','7','11','0']):
-            import STREGIO
-            STREGIO.session()
+        with patch.object(c,'call',side_effect=dispatch):
+            import STREGSES
+            STREGSES.session()
         self.assertEqual([(a[3],a[4],a[5]) for a in calls],
                          [((1,2),False,False),((1,2),False,True),((1,2),True,False),(None,False,False)])

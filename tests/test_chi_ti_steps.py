@@ -1,52 +1,47 @@
-import contextlib
-import io
-import re
 import unittest
 from unittest.mock import patch
 
 import STCORE as c
 import STCHIM as math
-import STCHITI as ti
+import STCHISH as display
 
 
-class TiChiSteps(unittest.TestCase):
-    def test_gof_instructions_use_counts_and_adjusted_df(self):
+class ChiAnswerPages(unittest.TestCase):
+    def test_gof_preserves_cell_work_and_final_conclusion_without_walkthrough(self):
+        data=(False, 'dice', 'PASS', .05, 3, [10,20,30], [10,20,30],
+              0, 1, 1, math.critical(.05,1), 1, None, None)
         pages=[]
-        with patch.object(c,'ON_TI',False),patch.object(c,'menu',side_effect=['1','3']),patch.object(c,'view',side_effect=lambda title,lines:pages.append(list(lines))),patch('builtins.input',side_effect=['dice','.05','3','10','20','30','1/6','1/3','1/2','1']),contextlib.redirect_stdout(io.StringIO()):
-            c.call('STCHI','session')
-        text='\n'.join(pages[1])
-        self.assertTrue(text.startswith('TI-84: GOF BUTTON STEPS'))
-        self.assertIn('STAT > TESTS > chi2GOF-Test',text)
-        self.assertIn('Observed: L1; Expected: L2.',text)
-        self.assertIn('df=1 (INCLUDING ANY FITTED-PARAMETER ADJUSTMENT).',text)
-        for i,count in enumerate((10,20,30)):
-            self.assertIn('ROW %d: L1=%d; L2=%d'%(i+1,count,count),text)
-        self.assertIn('chi2cdf(0,1E99,1)',text)
-        self.assertIn('E1: chi2cdf(X,1E99,1)',text)
-        self.assertIn('E2: 0.05',text)
+        with patch.object(c,'ON_TI',False),patch.object(c,'view',side_effect=lambda title,lines:pages.append((title,list(lines)))):
+            display.show(data)
+        self.assertEqual([title for title,rows in pages],
+                         ['CHI GOF ANSWER','CHI-SQUARE TEST','CHI-SQUARE FINAL CONCLUSION'])
+        self.assertIn('df=3-1-1=1',pages[1][1])
+        for k,count in enumerate((10,20,30)):
+            self.assertIn('CATEGORY %d: O=%g; E=60*(%g/60)=%g; (O-E)^2/E=(%g-%g)^2/%g=0'%
+                          (k+1,count,count,count,count,count,count),pages[1][1])
+        self.assertIn('FAIL TO REJECT H0',pages[0][1])
+        self.assertIn('NOT SUFFICIENT EVIDENCE',' '.join(pages[2][1]))
 
-    def test_independence_instructions_preserve_matrix_orientation(self):
+    def test_independence_retains_matrix_orientation_and_expected_calculations(self):
         observed=[35,62,20,21,65,33]
-        expected,ts,df,_,_=math.independence([observed[:3],observed[3:]])
-        text='\n'.join(ti.steps(observed,expected,3,df,.05,ts,math.survival(ts,df),math.critical(.05,df),True))
-        self.assertIn('SET SIZE: 2 ROWS, 3 COLS.',text)
-        self.assertIn('Observed: [A]; Expected: [B].',text)
+        expected,ts,df,rt,ct=math.independence([observed[:3],observed[3:]])
+        data=(True, '', 'PASS', .05, 3, observed, expected,ts,df,
+              math.survival(ts,df),math.critical(.05,df),0,rt,ct)
+        pages=[]
+        with patch.object(c,'ON_TI',False),patch.object(c,'view',side_effect=lambda title,lines:pages.append(list(lines))):
+            display.show(data)
         for i,value in enumerate(observed):
-            self.assertIn('[A](%d,%d)=%d'%(i//3+1,i%3+1,value),text)
-        self.assertNotIn('chi2GOF-Test',text)
+            row=next(line for line in pages[1] if line.startswith('R%d C%d:'%(i//3+1,i%3+1)))
+            self.assertIn('O=%g'%value,row)
+            self.assertIn('E=%g*%g/%g=%g'%(rt[i//3],ct[i%3],sum(observed),expected[i]),row)
+        self.assertAlmostEqual(sum(expected),sum(observed))
 
-    def test_displayed_cdf_and_cv_equation_reproduce_numeric_answers(self):
-        for df,ts,alpha in ((1,20,.05),(3,10,.05),(4,1.875,.01)):
-            p=math.survival(ts,df);cv=math.critical(alpha,df)
-            text='\n'.join(ti.steps([20,20],[20,20],2,df,alpha,ts,p,cv))
-            command=re.search(r'^chi2cdf\(([^,]+),1E99,(\d+)\)$',text,re.M)
-            self.assertAlmostEqual(math.survival(float(command[1]),int(command[2])),p,places=10)
-            equation=re.search(r'0=, ENTER chi2cdf\(X,1E99,(\d+)\)-([^\n]+)',text)
-            self.assertAlmostEqual(math.survival(cv,int(equation[1]))-float(equation[2]),0,places=10)
-            upper=float(re.search(r'bound=\{0,([^}]+)\}',text)[1])
-            self.assertGreater(upper,cv)
-            self.assertGreater(math.survival(0,df),alpha)
-            self.assertLess(math.survival(upper,df),alpha)
+    def test_back_from_answer_skips_work_and_conclusion(self):
+        data=(False,'','PASS',.05,2,[20,20],[20,20],0,1,1,3.841459,0,None,None)
+        for action in ('back','exit'):
+            with patch.object(c,'view',return_value=action) as view:
+                display.show(data)
+            self.assertEqual(view.call_count,1)
 
 
 if __name__=='__main__':unittest.main()

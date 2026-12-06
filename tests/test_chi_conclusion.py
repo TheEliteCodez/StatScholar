@@ -28,7 +28,7 @@ class ChiConclusion(unittest.TestCase):
                 text=' '.join(rows)
                 self.assertIn('AT THE 5% SIGNIFICANCE LEVEL',text)
                 self.assertIn('ROW AND COLUMN VARIABLES' if table else 'SPECIFIED MODEL',text)
-                self.assertIn('FAILURE TO REJECT DOES NOT PROVE',text)
+                self.assertNotIn('FAILURE TO REJECT DOES NOT PROVE',text)
 
     def test_final_step_follows_work_and_back_still_exits(self):
         for stop in (False,True):

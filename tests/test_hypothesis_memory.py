@@ -17,7 +17,7 @@ def guarded(name,*args,**kwargs):
     return original(name,*args,**kwargs)
 builtins.__import__=guarded
 data=['15','3','scores','1','2','65','.05','1','68.84','7.424314','10','','1']
-for name in ('STHYMNU','STHYFLOW','STHYANS','STHYREQ','STHYTS','STHYDRAW','STHYPVAL','STHYEND'):
+for name in ('STHYP','STHYFLOW','STHYSH','STHYREQ','STHYTS','STHYSH','STHYPVAL','STPAIRUI'):
     target[0]=name;pending=iter(data);builtins.input=lambda prompt='':next(pending)
     try:
         with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
@@ -66,10 +66,10 @@ def guarded(name,*args,**kwargs):
   assert 'STHYRES' not in sys.modules,'Result pages resident during t import'
   assert 'STZCRIT' not in sys.modules,'Normal quantile code resident during t import'
   loaded.append('math')
- if name in ('STHYANS','STHYREQ','STHYTS','STHYEND','STHYDRAW','STHYPVAL'):
+ if name in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYSH','STHYPVAL'):
   assert 'STTCRIT' not in sys.modules,'t module retained when loading result pages'
   assert 'STHYME' not in sys.modules,'Mean input/calculation module retained during results'
-  assert not any(n in sys.modules for n in ('STHYANS','STHYREQ','STHYTS','STHYEND','STHYDRAW','STHYPVAL')),'Text renderers resident together'
+  assert not any(n in sys.modules for n in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYSH','STHYPVAL')),'Text renderers resident together'
   assert 'STHYINF' not in sys.modules,'Inference code resident during text display'
   assert 'math' in loaded,loaded
   loaded.append('results')
@@ -99,14 +99,14 @@ original=builtins.__import__;refs=[];graphs=[]
 def guarded(name,*args,**kwargs):
  if name=='STHTPLOT':
   gc.collect()
-  assert not any(n in sys.modules for n in ('STHYANS','STHYREQ','STHYTS','STHYRES','STHYMNU')),'Text/menu code still loaded at graph import'
-  assert 'STHYEND' not in sys.modules,'Conclusion renderer still loaded at graph import'
+  assert not any(n in sys.modules for n in ('STHYSH','STHYREQ','STHYTS','STHYRES','STHYP')),'Text/menu code still loaded at graph import'
+  assert 'STPAIRUI' not in sys.modules,'Conclusion renderer still loaded at graph import'
   assert 'STHYME' not in sys.modules and 'STHYPR' not in sys.modules,'Calculation module retained at graph import'
   assert 'STVDISP' not in sys.modules,'Text viewer still loaded at graph import'
   assert all(ref() is None for ref in refs),'Text renderer still retained in memory'
   graphs.append(True)
  module=original(name,*args,**kwargs)
- if name in ('STHYANS','STHYREQ','STHYTS','STHYEND','STHYDRAW','STHYPVAL'):refs.append(weakref.ref(module))
+ if name in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYSH','STHYPVAL'):refs.append(weakref.ref(module))
  return module
 builtins.__import__=guarded
 plot=types.ModuleType('ti_plotlib')
@@ -127,4 +127,19 @@ for close in (45,105):
   assert not c.topic_modules(),c.topic_modules()
 # Enter renders two separate stages; Back renders one, for each test type.
 assert len(graphs)==6,graphs
+""")
+
+    def test_normal_inference_avoids_normal_data_ui(self):
+        self.run_fresh("""
+import builtins
+import STCORE as c
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+ assert name!='STZCRIT','Normal inference loaded normal-data input UI'
+ return original(name,*args,**kwargs)
+builtins.__import__=guarded
+p,critical,reject=c.call('STHYINF','inference',0,.05,'!=')
+assert p==1 and not reject
+assert abs(critical[0]+1.959964)<1e-6 and abs(critical[1]-1.959964)<1e-6
+assert not c.topic_modules()
 """)

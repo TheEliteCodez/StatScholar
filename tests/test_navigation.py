@@ -13,7 +13,7 @@ import sys
 import unittest
 from unittest.mock import patch
 import STCORE as c
-import STPAGE
+import STPCT
 
 
 class Navigation(unittest.TestCase):
@@ -35,7 +35,7 @@ import builtins,contextlib,io,sys,types
 import STAT1,STCORE as c
 original=builtins.__import__
 def guarded(name,*args,**kwargs):
-    if name in ('STVIN','STWORK'):raise AssertionError('Unexpected menu/regression helper: '+name)
+    if name in ('STVIN','STTBALL'):raise AssertionError('Unexpected menu/regression helper: '+name)
     return original(name,*args,**kwargs)
 builtins.__import__=guarded
 # Text entry and two-digit Home choice use no input-module import.
@@ -44,7 +44,7 @@ with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
 assert not list(pending)
 # Physical Evo digits, Enter and releases through actual menus.
 digits={'0':102,'1':92,'2':93,'3':94,'4':82,'5':83,'6':84,'7':72,'8':73,'9':74}
-keys=[digits[ch] if ch!='E' else 105 for ch in '16E1E1E9E3E0E0E0E']
+keys=[digits[ch] if ch!='E' else 105 for ch in '16E1E1E10E5E3E0E0E0E']
 events=iter(v for key in keys for v in (0,key,key,0))
 c.get_key=lambda mode:next(events);c.HAS_KEYS=True;c.KEY_STYLE='scan';c._LAST_RAW=None
 c.wait_key=lambda:'right'
@@ -152,7 +152,7 @@ assert not set(STCORE.topic_modules()).intersection(sys.modules)
             selected=c.choice_pages('WORDS',((('FIRST','a'),),(('SECOND','b'),)))
         self.assertEqual(selected,'b')
         with patch.object(c,'HAS_KEYS',True),patch.object(c,'KEY_STYLE','ce'),patch.object(c,'ti_wait_key',side_effect=[1,2,9],create=True),patch('builtins.input',side_effect=AssertionError('Use arrows')),contextlib.redirect_stdout(io.StringIO()) as out:
-            STPAGE.text_pages('PAGES','example text '*40)
+            STPCT.text_pages('PAGES','example text '*40)
         self.assertIn('PAGE 2/',out.getvalue())
         self.assertEqual(out.getvalue().count('PAGE 1/'),2)
 

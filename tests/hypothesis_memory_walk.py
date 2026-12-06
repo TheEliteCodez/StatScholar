@@ -16,9 +16,9 @@ sys.path.insert(0,str(ROOT))
 import STAT1
 import STCORE as c
 
-LEAVES=('STHYANS','STHYREQ','STHYTS','STHYDRAW','STHYPVAL','STHYEND')
-MATH=('STHYPR','STHYME','STHYIO','STMEAN','STHYINF','STTCRIT','STZCRIT','STWORK','STSEWORK','STTBETA')
-WATCH=('STHOME','STHYFLOW','STHYMNU','STHYSH','STHTPLOT','STVDISP','STGPEN','STHTLAB','STHTHEAD','STGINK','STGKEY')+LEAVES+MATH
+LEAVES=('STHYSH','STHYREQ','STHYTS','STHYSH','STHYPVAL','STPAIRUI')
+MATH=('STHYPR','STHYME','STHYPR','STHYPR','STHYINF','STTCRIT','STZCRIT','STTBALL','STCIMOE','STTBETA')
+WATCH=('STCIMEAN','STHYFLOW','STHYP','STHYSH','STHTPLOT','STVDISP','STGPEN','STHTHEAD','STHTHEAD','STGINK','STGKEY')+LEAVES+MATH
 
 class Model(dict):pass
 
@@ -44,21 +44,21 @@ def run():
             assert name not in sys.modules,('Module retained',name,phase[0])
             assert all(r() is None for r in refs.get(name,())),('Code retained',name,phase[0])
     def guarded(name,*args,**kwargs):
-        assert name not in ('STHYRES','STHYSH','STHYP','STVIN','STGPEN','STWORK'),('Old formatter/input helper loaded',name)
-        if name in ('STHYMNU',)+LEAVES+('STHTPLOT',):dead(('STHOME','STHYFLOW'))
-        if name=='STHYMNU':
+        assert name not in ('STHYRES','STVIN','STGPEN','STTBALL'),('Old formatter/input helper loaded',name)
+        if name in ('STHYP',)+LEAVES+('STHTPLOT',):dead(('STCIMEAN','STHYFLOW'))
+        if name=='STHYP':
             dead(('STHYSH','STHTPLOT')+LEAVES+MATH)
             assert all(r() is None for r in models),'Previous result retained into next problem'
         elif name in ('STHYPR','STHYME'):
-            dead(('STHYMNU','STHYSH')+LEAVES)
+            dead(('STHYP','STHYSH')+LEAVES)
             assert all(r() is None for r in models),'Previous model retained at next calculation'
-        elif name=='STHYSH':dead(('STHYMNU',)+MATH+LEAVES)
-        elif name in LEAVES:dead(('STHYMNU',)+MATH+tuple(n for n in LEAVES if n!=name))
-        elif name=='STVDISP':dead(('STHYMNU',)+LEAVES+MATH)
-        elif name=='STHTPLOT':dead(('STHYMNU','STVDISP')+LEAVES+MATH)
-        if name=='STHTLAB':dead(('STHTPLOT','STGPEN','STGINK'))
-        elif name=='STHTHEAD':dead(('STHTPLOT','STHTLAB','STGINK','STGPEN'))
-        elif name=='STGKEY':dead(('STHTPLOT','STHTLAB','STHTHEAD','STGINK','STGPEN'))
+        elif name=='STHYSH':dead(('STHYP',)+MATH+LEAVES)
+        elif name in LEAVES:dead(('STHYP',)+MATH+tuple(n for n in LEAVES if n!=name))
+        elif name=='STVDISP':dead(('STHYP',)+LEAVES+MATH)
+        elif name=='STHTPLOT':dead(('STHYP','STVDISP')+LEAVES+MATH)
+        if name=='STHTHEAD':dead(('STHTPLOT','STGPEN','STGINK'))
+        elif name=='STHTHEAD':dead(('STHTPLOT','STHTHEAD','STGINK','STGPEN'))
+        elif name=='STGKEY':dead(('STHTPLOT','STHTHEAD','STHTHEAD','STGINK','STGPEN'))
         module=original_import(name,*args,**kwargs)
         if name in WATCH:
             refs.setdefault(name,[]).append(weakref.ref(module))
@@ -70,7 +70,7 @@ def run():
             current['peak_loaded_source_bytes']=amount;current['peak_modules']=names
         return module
     def call(module,function,*args):
-        if module=='STHYMNU':phase[0]='menu'
+        if module=='STHYP':phase[0]='menu'
         if module in ('STHYPR','STHYME') and function=='session':phase[0]='input'
         value=original_call(module,function,*args)
         if module in ('STHYPR','STHYME') and function=='session' and value is not None:
@@ -81,7 +81,7 @@ def run():
         return value
     def view(title,rows):
         assert title!='CHECK ENTERED VALUES',(title,list(rows))
-        dead(('STHOME','STHYFLOW','STHYMNU')+LEAVES+MATH)
+        dead(('STCIMEAN','STHYFLOW','STHYP')+LEAVES+MATH)
         seen.add(title)
         return viewer(title,rows)
     ti=types.ModuleType('ti_system');events=itertools.cycle((0,105,0));ti.get_key=lambda mode:next(events)

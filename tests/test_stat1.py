@@ -282,12 +282,24 @@ class Workflow(unittest.TestCase):
 
 
     def test_entry_speed_all_families(self):
-        cases=[(['4','1'],'raw_session'),(['4','2'],'frequency_data_session'),(['4','5'],'category_session'),(['4','4'],'two_way_session'),
-               (['4','3'],'distribution_session'),(['3','9'],'missing_probability'),(['2'],'wording_session'),
-               (['3','2'],'supplied_session'),(['3','7'],'valid_probability'),(['3','6','2'],'payoff_tasks'),
-               (['3','6','3'],'insurance_session'),(['3','6','4'],'raffle_session'),(['3','4','1'],'dice_session')]
-        for selections,job in cases:
-            with patch.object(__import__('STPROB3') if job=='two_way_session' else s,job) as called:
+        cases=[
+            (['4','1'],'STDATA2','raw_session'),
+            (['4','2'],'STDMATH1','frequency_data_session'),
+            (['4','5'],'STPCT','category_session'),
+            (['4','4'],'STPROB3','two_way_session'),
+            (['4','3'],'STCOUNT3','distribution_session'),
+            (['3','9'],'STCOUNT4','missing_probability'),
+            (['2'],'STBEXTRA','wording_session'),
+            (['3','14'],'STPROB','supplied_session'),
+            (['3','7'],'STPROB','valid_probability'),
+            (['3','6','2'],'STDWK','payoff_tasks'),
+            (['3','6','3'],'STCOUNT6','insurance_session'),
+            (['3','6','4'],'STCOUNT6','raffle_session'),
+            (['3','4','1'],'STDCMENU','dice_session'),
+            (['3','2'],'STDCMENU','dice_session'),
+        ]
+        for selections,module,function in cases:
+            with patch.object(__import__(module),function) as called:
                 self.run_flow(s.main,selections+['0']*(1+(len(selections)-1 if selections[0] in ('3','4','5') else 0)));called.assert_called_once()
             self.assertLessEqual(len(selections),3)
         for key,kind in [('2','coin'),('5','roulette'),('4','cards'),('6','spinner')]:

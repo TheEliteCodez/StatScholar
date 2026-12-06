@@ -5,6 +5,38 @@ import sys
 import unittest
 
 class PairedWorkflow(unittest.TestCase):
+    def test_paired_interval_does_not_import_table_renderer(self):
+        code=r'''
+import builtins,contextlib,io
+import STAT1,STCORE as c
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+ assert name not in ('STTBALL','STCINUM','STZCRIT','STDATA2','STCIMOE'),'Paired workflow imported an unrelated calculator: '+name
+ return original(name,*args,**kwargs)
+builtins.__import__=guarded
+c.wait_key=lambda:'right'
+viewer=c.view;graphs=[]
+def view(title,rows):
+ if title=='PAIRED CONFIDENCE INTERVAL':graphs.append(getattr(rows,'graph',None))
+ return viewer(title,rows)
+c.view=view
+for entry,setup in [(['15','8'],['','1','4','0','.05','1','.95']),(['11','8'],['1','1','.95'])]:
+ box='5'if entry[0]=='15'else'3'
+ answers=entry+['1','3','1','0','3','1','6','2','','','1']+setup+[box,'1','0','0','0']
+ pending=iter(answers);builtins.input=lambda prompt='':next(pending)
+ with contextlib.redirect_stdout(io.StringIO()) as output:STAT1.main()
+ assert not list(pending)
+ text=output.getvalue()
+ assert 'LOWER=estimate-E=2.333333333-' in text,text
+ assert 'UPPER=estimate+E=2.333333333+' in text,text
+ assert not c.topic_modules() and not c._call_depth
+assert len(graphs)==2 and all(graph and graph[:2]==('STGINTR','show') for graph in graphs),graphs
+print('PAIRED_LIGHTWEIGHT_INTERVAL_PASS')
+'''
+        run=subprocess.run([sys.executable,'-B','-c',code],cwd=Path(__file__).resolve().parent.parent,capture_output=True,text=True,timeout=30)
+        self.assertEqual(run.returncode,0,run.stdout[-2000:]+run.stderr)
+        self.assertIn('PAIRED_LIGHTWEIGHT_INTERVAL_PASS',run.stdout)
+
     def test_original_pairs_and_lists_real_home_routes(self):
         code=r"""
 import builtins,contextlib,io,sys,types,weakref

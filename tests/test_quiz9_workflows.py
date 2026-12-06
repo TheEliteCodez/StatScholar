@@ -52,11 +52,11 @@ for answers,pe,ts,p,cv,reject in cases:
  if answers[1]=='1':
   assert 'SRS / RANDOM INDEPENDENT: VERIFY' in lines(1)
   assert 'H0: p = 0.1' in lines(2) and 'H1: p > 0.1' in lines(2)
-  assert any('RIGHT TAIL BEYOND CV' in line for line in lines(6))
+  assert any('CV ' in line and 'ALIGNS WITH' in line for line in lines(6))
  else:
   assert 'df=110' in lines(4)
   assert 'H0: mu = 19' in lines(2) and 'H1: mu < 19' in lines(2)
-  assert any('LEFT TAIL BEYOND CV' in line for line in lines(6))
+  assert any('CV ' in line and 'ALIGNS WITH' in line for line in lines(6))
 print('QUIZ9_WORKFLOWS=PASS')
 '''
         run=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,

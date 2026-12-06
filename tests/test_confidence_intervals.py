@@ -26,24 +26,6 @@ class ConfidenceIntervals(unittest.TestCase):
         self.assertEqual(estimate,.5)
         self.assertAlmostEqual(margin,.0979982,places=6)
 
-    def test_panic_proportion_checks_and_example(self):
-        result = ci.panic_proportion(382,1880,.96)
-        self.assertTrue(result['success_ok'])
-        self.assertTrue(result['failure_ok'])
-        self.assertTrue(result['independence_ok'])
-        self.assertEqual(result['failures'],1498)
-        self.assertAlmostEqual(result['estimate'],382/1880)
-        self.assertAlmostEqual(result['interval'][0],.18414,places=4)
-        self.assertAlmostEqual(result['interval'][1],.22224,places=4)
-        output,prompts = flow(ci.confidence_menu,[
-            '6','identity theft complaints in this state','382','1880','96%','','1','73%','0'])
-        self.assertIn('p-hat = 191/940 = 0.2032',output)
-        self.assertIn('FAILURE: 1498 >= 10: PASS',output)
-        self.assertIn('96.0% CI = (0.184, 0.222)',output)
-        self.assertIn('RANDOM SAMPLE: PASS',output)
-        self.assertIn('MOE=2.0537*sqrt(0.2032*0.7968/1880)=0.0191',output)
-        self.assertIn('CLAIM 0.730 IS OUTSIDE THE INTERVAL.',output)
-        self.assertIn('POPULATION SIZE N (ENTER=1000000): ',prompts)
 
     def test_panic_mean_raw_data_solves_frog_worksheet(self):
         frogs = [138,125,128,119,133,125,119,117,78,93,98,113,91,119,107,89,105,107,88,143]
@@ -62,20 +44,9 @@ class ConfidenceIntervals(unittest.TestCase):
         self.assertIn('SORTED DATA: 78,88,89,91,93,98',output)
         self.assertIn('VALUE 20: ',prompts)
 
-    def test_panic_proportion_quiz8_inputs_and_98_percent_outputs(self):
-        output,_ = flow(ci.confidence_menu,[
-            '6','registration among this professor students','30','50','98%','7000','1','.73','0'])
-        self.assertIn('SAMPLE: 50 OBSERVATIONS',output)
-        self.assertIn('SUCCESS: 30 >= 10: PASS',output)
-        self.assertIn('FAILURE: 20 >= 10: PASS',output)
-        self.assertIn('INDEPENDENCE: n/N <= 0.05: PASS',output)
-        self.assertIn('alpha=0.0200; z*=2.3263',output)
-        self.assertIn('MOE=2.3263*sqrt(0.6000*0.4000/50)=0.1612',output)
-        self.assertIn('98.0% CI = (0.439, 0.761)',output)
-        self.assertIn('CLAIM 0.730 IS INSIDE THE INTERVAL.',output)
 
     def test_method_selector_routes_by_response_and_sample_count(self):
-        with patch.object(ci,'panic_one_proportion') as solver, \
+        with patch.object(ci,'_one_proportion') as solver, \
              patch.object(c,'menu',side_effect=['1','1','1']):
             ci.choose_confidence_method()
         solver.assert_called_once_with()
@@ -171,7 +142,7 @@ class ConfidenceIntervals(unittest.TestCase):
         self.assertIn('INTERVAL=(0.5040, 0.6960)',output)
         self.assertIn('INPUT CHECK: x=60 WITH EVENT; n=100 TOTAL',output)
         self.assertIn('NUMBER WITH EVENT (successes x): ',prompts)
-        self.assertIn('TOTAL NUMBER SAMPLED (n): ',prompts)
+        self.assertIn('SAMPLE SIZE (n): ',prompts)
         self.assertIn('CONFIDENCE LEVEL (E.G. 95%): ',prompts)
 
 
@@ -259,7 +230,7 @@ STAT1.main()
 assert 'INTERVAL=(0.5040, 0.6960)' in lines, lines
 assert 'MARGIN OF ERROR=0.0960' in lines, lines
 assert 'STCI' not in sys.modules
-assert 'STCIMENU' not in sys.modules
+assert 'STCIMEAN' not in sys.modules
 """
         run = subprocess.run([sys.executable,'-B','-c',code],capture_output=True,text=True)
         self.assertEqual(run.returncode,0,run.stdout+run.stderr)

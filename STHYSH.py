@@ -1,26 +1,15 @@
 import STCORE as c
-
-def show(setup,result,inference_result=None):
-  if inference_result is None:
-    inference_result=c.call('STHYP','inference',result['ts'],setup['alpha'],setup['alternative'],result['df'])
-  probability,critical,reject=inference_result
-  action=c.view('HYPOTHESIS: ANSWER',c.call('STHYANS','summary',setup,result,probability,critical,reject))
-  labels=('REQUIREMENTS','H0 AND H1','POINT ESTIMATE','CRITICAL VALUES','TEST STATISTIC',
-      'DRAW SAMPLING DISTRIBUTION','p-VALUE','INITIAL CONCLUSION','FINAL CONCLUSION')
-  def display(index):
-    if index==6 and c.ON_TI:
-      action=c.call('STHTPLOT','screens',setup,result,probability,critical)
-      if action: return 'back' if action=='back' else None
-    return c.view('HT '+str(index)+': '+labels[index-1],c.call(c.call('STHYP','page_module',index),'step',index,setup,result,probability,critical,reject))
-  for index in (() if action in ('back','exit') else range(1,10)):
-    if display(index) in ('back','exit'): break
-  while True:
-    key=c.menu('HYPOTHESIS > REVIEW STEPS',[(str(i+1),label) for i,label in enumerate(labels)]+[('10','ALL NINE STEPS'),('11','FULL-SCREEN p-VALUE GRAPH'),('12','FULL-SCREEN REJECTION GRAPH')])
-    if key=='0': return
-    if key in ('11','12'):
-      if not c.call('STHTPLOT','show',setup,result,probability,critical,'p' if key=='11' else 'alpha'):
-        c.view('GRAPHICS UNAVAILABLE',['THIS GRAPH USES ti_plotlib.']+c.call('STHYDRAW','drawing',setup,result,critical))
-    elif key=='10':
-      for index in range(1,10):
-        if display(index) in ('back','exit'): break
-    else: display(int(key))
+def summary(setup,result,probability,critical,reject):
+ return c.summary(['REJECT H0'if reject else'FAIL TO REJECT H0',('t'if result['df']is not None else'z')+'=%.6g'%result['ts'],'p=%.6g'%probability,'alpha=%.5g'%setup['alpha'],'CV='+', '.join(('%.6g'%v for v in critical)),'PE=%.6g'%result['estimate'],'H0=%.6g'%setup['null'],'SE=%.6g'%result['se']]+ (['df=%.6g'%result['df']]if result['df']is not None else [])+result.get('summary_inputs',result['inputs']))
+def drawing(setup,result,critical):
+ ts=result['ts']
+ null=setup['null']
+ se=result['se']
+ scale=max(3,abs(ts),max((abs(v)for v in critical)))*1.15
+ axis= ['-']*29
+ for label,value in [('0',0)]+ [('C',v)for v in critical]+ [('T',ts)]:
+  i=max(0,min(28,int(round(14+14*value/scale))))
+  axis[i]=label if axis[i]=='-'else'*'
+ return [''.join(axis),'STANDARDIZED AXIS: 0=CENTER; C=CV; T=TS; *=OVERLAP','0 ALIGNS WITH H0 VALUE %.8g'%null,'TS %.8g ALIGNS WITH PE %.8g'% (ts,result['estimate'])]+ ['CV %.8g ALIGNS WITH %.8g'% (v,null+v*se)for v in critical]
+def step(index,setup,result,probability,critical,reject):
+ return drawing(setup,result,critical)

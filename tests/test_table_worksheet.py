@@ -44,11 +44,11 @@ class TableWorksheet(unittest.TestCase):
         self.assertEqual(q.answer([[1,99],[0,0]],(1,0,'Rare',1),None,'1',('S',3))[0],'P(A)=0.0100')
 
     def test_table_summary_and_format_switch_keep_exact_fractions(self):
-        import STTBQ
+        import STTBANS
         import STVRES
         pages=[]
         with patch.object(c,'view',side_effect=lambda title,lines:pages.append(list(lines))):
-            STTBQ.table(['Walkers','Non-walkers'],['Low','Moderate','High'],CELLS)
+            STTBANS.table(['Walkers','Non-walkers'],['Low','Moderate','High'],CELLS)
         first=list(c.wrapped_lines(pages[0]))[:8]
         for row in ('TOTAL n=236','R1: 35,62,20; TOTAL=117','R2: 21,65,33; TOTAL=119','COL TOTALS: 56,127,53'):
             self.assertIn(row,first)

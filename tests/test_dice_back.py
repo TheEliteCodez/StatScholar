@@ -11,9 +11,9 @@ import io
 import unittest
 from unittest.mock import patch
 import STCORE as c
-import STDICE as dice
-import STMDICE as multi
-import STPAGE
+import STGDIAG as dice
+import STDICE2 as multi
+import STPCT
 
 
 def keys(presses):
@@ -51,10 +51,10 @@ class DiceBack(unittest.TestCase):
 
     def test_outcome_list_next_previous_then_back(self):
         text=', '.join('('+str(a)+','+str(b)+')' for a in range(1,7) for b in range(1,7))
-        output,_=self.run_keys(lambda:STPAGE.text_pages('DICE OUTCOMES',text),[26,24,24])
+        output,_=self.run_keys(lambda:STPCT.text_pages('DICE OUTCOMES',text),[26,24,24])
         self.assertIn('PAGE 2/',output)
         self.assertEqual(output.count('PAGE 1/'),2)
-        self.run_keys(lambda:STPAGE.text_pages('ONE RESULT','(1,1)'),[26])
+        self.run_keys(lambda:STPCT.text_pages('ONE RESULT','(1,1)'),[26])
 
     def test_last_result_page_right_advances(self):
         output,_=self.run_keys(lambda:c.results('DICE RESULT',[('P',(1,6))]),[26,24])

@@ -49,7 +49,7 @@ class ExactSamplingFallback(unittest.TestCase):
             ['2','','.5','.288675','2','1','','2','1','0','1','2','.75','0','0'])
         self.assertIn('EXACT MEAN OF 2 INDEPENDENT UNIFORMS',output)
         self.assertIn('P=0.1250',output)
-        self.assertIn('n=2: TRIANGLE',output)
+        self.assertIn('POPULATION [a,b]=[0,1]',output)
 
     def test_uniform_cdf_exact_boundaries_and_symmetry(self):
         for n in (1,2,3,9,29):
@@ -68,7 +68,7 @@ class ExactSamplingFallback(unittest.TestCase):
              patch.object(c,'read_exact',return_value=(1,1)), \
              patch.object(c,'view'),patch.object(c,'results') as result, \
              patch.object(c,'paged_results'), \
-             patch('STCOUNT2.read_distribution',return_value=([((0,1),(2,3)),((3,1),(1,3))],False)):
+             patch('STCOUNT4.read_distribution',return_value=([((0,1),(2,3)),((3,1),(1,3))],False)):
             exact.mean_fallback(1,2**.5,3,'PASS',None)
         self.assertEqual(Fraction(*result.call_args.args[1][0][1]),expected)
 
@@ -97,7 +97,7 @@ class ExactSamplingFallback(unittest.TestCase):
             ['2','','9.3','2','9','1','9','1','2','2','10','0','0'])
         self.assertIn('EXACT CENSUS MEAN',output)
         self.assertIn('P=0.0000',output)
-        self.assertIn('ONE POINT AT mu',output)
+        self.assertIn('STANDARD ERROR=0.',output)
 
     def test_confirmed_replacement_removes_finite_correction_for_normal_mean(self):
         output,_=flow(STCLT.clt_menu,

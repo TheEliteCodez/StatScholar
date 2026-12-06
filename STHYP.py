@@ -1,25 +1,17 @@
 import STCORE as c
-
-def menu():
-  while True:
-    route=c.call('STHYMNU','choose')
-    if route is None:return
-    kind,module,function,args=route
-    payload=c.call(module,function,*args)
-    if payload is not None:
-      if kind=='test':c.call('STHYSH','show',*payload)
-      elif kind=='chi':c.call('STCHISH','show',payload)
-    payload=None
-
-def inference(ts,alpha,alternative,degrees=None):
-  return c.call('STHYINF','inference',ts,alpha,alternative,degrees)
-
-def page_module(index):
-  if index<=3:return 'STHYREQ'
-  if index<=5:return 'STHYTS'
-  if index==6:return 'STHYDRAW'
-  if index==7:return 'STHYPVAL'
-  return 'STHYEND'
-
-def show(setup,result,inference_result=None):
-  return c.call('STHYSH','show',setup,result,inference_result)
+def choose():
+ key=c.menu('HYPOTHESIS TESTING', [('1','ONE PROPORTION z TEST'), ('2','TWO PROPORTIONS z TEST'), ('3','ONE MEAN t TEST'), ('4','TWO INDEPENDENT MEANS t TEST'), ('5','CHI-SQUARE GOODNESS OF FIT'), ('6','CHI-SQUARE INDEPENDENCE'), ('7','CORRELATION / REGRESSION'), ('8','PAIRED DATA: TEST + INTERVAL'), ('9','TYPE I / TYPE II ERRORS'), ('10','ONE-WAY ANOVA')])
+ if key=='0':
+  return
+ if key=='10':
+  return ('anova','STANOVA','session', ())
+ if key=='9':
+  return ('call','STHERR','menu', ())
+ if key=='7':
+  return ('call','STREGSES','session', ())
+ if key=='8':
+  return ('call','STPAIRIP','session', ())
+ number=int(key)
+ module='STHYPR'if number<=2 else'STHYME'if number<=4 else'STCHI'
+ args=(number%2==0,) if number<=4 else (number%2==0,False)
+ return ('test'if number<=4 else'chi',module,'session',args)

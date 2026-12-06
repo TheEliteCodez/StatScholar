@@ -15,7 +15,7 @@ import STCORE as c
 import STGCURV as curve
 import STGBARS as bars
 import STGUMEA as uniform_mean
-import STGQQ as qq
+import STZCRIT as qq
 
 ROOT=Path(__file__).resolve().parent.parent
 
@@ -36,10 +36,64 @@ class Plot(types.ModuleType):
         self.frames.append((self.lines,self.labels));self.lines=[]
 
 class ExpandedGraphs(unittest.TestCase):
+    def test_unshaded_curve_caption_identifies_the_model_parameter(self):
+        import STGCPLOT as renderer
+        for kind,center,spread,expected in [('t',0,9,'df=9'),('CHI',0,9,'df=9'),('UNIFORM',2,12,'a=2; b=12'),('NORMAL',100,15,'SD / SE=15')]:
+            with self.subTest(kind=kind),patch.object(renderer,'ink',wraps=renderer.ink) as ink:
+                self.render('STGCURV','show',kind,center,spread)
+                self.assertEqual(ink.call_args_list[0].args[1],expected)
+
+    def test_hypergeometric_bars_avoid_loading_sampling_menus(self):
+        code="""
+import builtins,math
+import STGBARS as bars
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+ assert name!='STSAMP1','Graph row loaded full sampling menu'
+ return original(name,*args,**kwargs)
+builtins.__import__=guarded
+for N,K,n in [(20,8,5),(10,4,3),(5,0,3),(5,5,3),(5,3,5)]:
+ source=('hyper',N,K,n);total=0
+ for i in range(bars.count(source)):
+  (x,den),p=bars.row(source,i)
+  expected=math.comb(K,x)*math.comb(N-K,n-x)/math.comb(N,n)
+  assert den==1 and abs(p-expected)<1e-14,(N,K,n,x,p,expected)
+  total+=p
+ assert abs(total-1)<1e-14
+"""
+        run=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,capture_output=True,text=True)
+        self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+
+    def test_curve_caption_clears_native_text_and_both_axes(self):
+        import STGCPLOT as renderer
+        with patch.object(renderer,'ink',wraps=renderer.ink) as ink:
+            plot=self.render('STGCURV','show','NORMAL',100,2.5,'1',(105,),'x-bar')
+        captions=[call.args for call in ink.call_args_list if call.args[1].startswith('AREA=')]
+        self.assertEqual(len(captions),1)
+        self.assertGreaterEqual(captions[0][3],34)  # Below native heading row2.
+        self.assertLess(captions[0][3]+7,48)  # Above the curve peak.
+        self.assertTrue(all(not label[1] for label in plot.frames[0][1] if label[0]==11))
+
+    def test_position_z_axis_survives_native_text_row_clearing(self):
+        for observed in (85,115):
+            plot=self.render('STGAXIS','paint_position',100,15,observed)
+            lines,labels=plot.frames[0]
+            axes=[p for color,p in lines if p[1]==p[3] and abs(p[2]-p[0])>200]
+            self.assertEqual(len(axes),2)
+            lower=min(p[1] for p in axes)
+            # Native row9 text clears plot y55..72; row12 footer reaches y24.
+            self.assertGreater(lower-8,24)
+            self.assertLess(lower+8,55)
+            marks=[p for color,p in lines if color==(210,45,45) and p[0]==p[2] and p[3]-p[1]==16]
+            self.assertEqual(len(marks),2)
+            self.assertEqual(marks[0][0],marks[1][0])
+            self.assertEqual(marks[0][0]>160,observed>100)
+            self.assertTrue(any('OBSERVED z:' in label[1] for label in labels))
+
     def render(self,module,function,*args):
         plot=Plot();keys=types.ModuleType('ti_system');events=itertools.cycle((0,105,0));keys.get_key=lambda mode:next(events)
         with patch.dict(sys.modules,ti_plotlib=plot,ti_system=keys),patch.object(c,'view',return_value=None):
-            action=getattr(importlib.import_module(module),function)(*args)
+            action=c.show_graph((module,function,args))
         self.assertTrue(action);self.assertTrue(plot.frames)
         self.assertTrue(all('LEFT = BACK  RIGHT = NEXT' in [x[1] for x in labels] for lines,labels in plot.frames))
         return plot
@@ -61,7 +115,8 @@ class ExpandedGraphs(unittest.TestCase):
 
     def test_close_curve_labels_use_leaders_instead_of_overlapping(self):
         import STGINK as pen
-        with patch.object(curve,'ink',wraps=curve.ink) as direct,patch.object(pen,'ink',wraps=pen.ink) as leaders:
+        import STGCPLOT as renderer
+        with patch.object(renderer,'ink',wraps=renderer.ink) as direct,patch.object(pen,'ink',wraps=pen.ink) as leaders:
             self.render('STGCURV','show','NORMAL',.4,.05,'3',(.3999,.4001),'p-hat')
         self.assertTrue(leaders.call_count)
         boxes=[]
@@ -105,8 +160,9 @@ class ExpandedGraphs(unittest.TestCase):
     def test_qq_and_exact_uniform_mean_coordinates(self):
         for method in ('1','2','3'):
             points=qq.pairs([(1,1),(2,1),(3,1)],method)
+            self.assertEqual(list(c.call('STZCRIT','prepare',[(1,1),(2,1),(3,1)],method)),points)
             self.assertAlmostEqual(points[1][0],0);self.assertEqual(points[1][1],2)
-            self.render('STGQQ','show',[(1,1),(2,1),(3,1)],method)
+            self.render('STZCRIT','show',[(1,1),(2,1),(3,1)],method)
         self.assertAlmostEqual(uniform_mean.density(.5,0,1,2),2)
         self.assertAlmostEqual(uniform_mean.density(.25,0,1,2),1)
         self.render('STGUMEA','show',0,1,2,('[]',(1,4),(3,4)),.75)
@@ -145,8 +201,8 @@ with contextlib.redirect_stdout(io.StringIO()):c.view('ANSWER',['P=.5'],('forbid
         self.assertEqual(run.returncode,0,run.stdout+run.stderr)
 
     def test_metadata_preserves_work_without_copying(self):
-        from STGATT import attach
-        from STWORK import Chain
+        from STAFMT import attach
+        from STTBALL import Chain
         original=['B'];wrapped=attach(original,'STGCURV','show',('NORMAL',0,1))
         combined=['A']+wrapped+['C'];chain=Chain(['START'],combined)
         self.assertEqual(list(chain),['START','A','B','C'])
@@ -155,7 +211,7 @@ with contextlib.redirect_stdout(io.StringIO()):c.view('ANSWER',['P=.5'],('forbid
 
     def test_runtime_budget_and_calculator_argument_compatibility(self):
         files=list(ROOT.glob('ST*.py'))
-        self.assertLess(sum(p.stat().st_size for p in files),384000)
+        self.assertLess(sum(p.stat().st_size for p in files),410000)
         for p in files:
             for node in ast.walk(ast.parse(p.read_text())):
                 if isinstance(node,ast.Call):

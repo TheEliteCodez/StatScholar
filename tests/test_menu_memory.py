@@ -92,7 +92,7 @@ c.view=view
 c.cls=lambda:None
 original_choice=c.read_choice
 def choice():
-    if sys._getframe(1).f_globals.get('__name__')=='STPAGE': return '0'
+    if sys._getframe(1).f_globals.get('__name__') in ('STPCT','STTEXT'): return '0'
     return original_choice()
 c.read_choice=choice
 # All eight home categories, the seven CI procedures, and every distribution
@@ -106,9 +106,9 @@ cases=[
  ['2','6','20','.25','3','6','1','0','0'],
  ['2','7','20','.25','0','0'],
  ['2','N','1','20','.25','','0','0'],
- ['3','1','3','8','0','0'],
- ['3','2','.5','.4','.2','0','0'],
- ['3','3','.2','10','0','0'],
+ ['3','13','3','8','0','0'],
+ ['3','14','.5','.4','.2','0','0'],
+ ['3','15','.2','10','0','0'],
  ['3','7','.5','0','0'],
  ['3','9','2','.2','.3','0','0'],
  ['3','6','3','1','.99','10','1000','0','0','0'],
@@ -118,7 +118,7 @@ cases=[
  ['3','6','5','3','3','2','3','4','0','0','0'],
  ['3','10','100','60','50','30','1','2','3','0','0','0'],
  ['3','11','3','100','40','3','0','0','0'],
- ['3','14','1','100','40','5','2','3','5','0','0','0'],
+ ['3','3','1','100','40','5','2','3','5','0','0','0'],
  ['4','7','250','12%','0','0'],
  ['1','1','100','15','1','110','','0','0'],
  ['1','1','100','15','2','110','','0','0'],
@@ -179,12 +179,12 @@ assert shown
 
     def test_permutations_do_not_allocate_factorials_and_raw_summary_streams(self):
         self.run_fresh('''
-import STCORE as c, STCOMB, STDMATH1
+import STCORE as c, STCLTXE, STDMATH1
 def no_factorial(n): raise AssertionError('Temporary factorial allocated')
-STCOMB.factorial=no_factorial
-assert STCOMB.npr(100000,2)==9999900000
-assert STCOMB.npr(100000,0)==1
-assert STCOMB.npr(2,3)==0
+STCLTXE.factorial=no_factorial
+assert STCLTXE.npr(100000,2)==9999900000
+assert STCLTXE.npr(100000,0)==1
+assert STCLTXE.npr(2,3)==0
 def no_table(values): raise AssertionError('Temporary frequency table allocated')
 STDMATH1.value_counts=no_table
 stats=STDMATH1.descriptive([(i,1) for i in range(100)])

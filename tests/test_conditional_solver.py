@@ -9,7 +9,7 @@ from unittest.mock import patch
 from test_expansion import flow
 import STCORE as c
 import STPROB1 as solver
-import STPROBM
+import STVENN
 
 
 class ConditionalSolver(unittest.TestCase):
@@ -83,9 +83,8 @@ class ConditionalSolver(unittest.TestCase):
             with self.assertRaises(ValueError): solver._regions(a,b,both)
 
     def test_probability_menu_routes_and_back_before_data(self):
-        with patch.object(c,'menu',side_effect=['12','0']),patch.object(c,'call') as call:
-            STPROBM.probability_tasks({})
-        call.assert_called_once_with('STPROB','solver_conditional')
+        with patch.object(c,'menu',return_value='12'):
+            self.assertEqual(STVENN.choose(),('solve','STPROB1','solver_conditional',()))
         out,prompts=flow(solver.solver_conditional,['1','0','1','1','0','0'])
         self.assertEqual(set(prompts),{'> '})
 

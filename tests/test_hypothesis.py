@@ -7,7 +7,7 @@ import unittest
 from unittest.mock import patch
 
 import STCORE as c
-import STHYIO as inputs
+import STHYPR as inputs
 import STHYPR as prop
 import STHYME as means
 import STHYRES as output
@@ -133,12 +133,13 @@ class Hypothesis(unittest.TestCase):
                 p,cv,reject=output.inference(result['ts'],.05,alt,df)
                 text=' '.join(output.step(7,setup,result,p,cv,reject))
                 self.assertIn('p=P('+variable if alt!='!=' else 'p=2*P('+variable,text)
-                self.assertIn('normalcdf' if df is None else 'tcdf',text)
+                self.assertIn('p-VALUE=%.10g'%p,text)
+                self.assertNotIn('TI APPROX:',text)
                 self.assertNotIn('SF_',text)
                 if alt=='>': self.assertIn('p=1-',text)
                 if alt=='!=': self.assertIn('TWO TAILS: p=2*',text)
 
-    def test_pvalue_explanation_uses_the_actual_percentage_and_null_assumption(self):
+    def test_pvalue_definition_remains_available_without_answer_page_help(self):
         import STDEFS
         definition=dict(STDEFS.DEFINITIONS)['p value']
         self.assertIn('IF H0 WERE TRUE',definition)
@@ -147,8 +148,9 @@ class Hypothesis(unittest.TestCase):
         for probability,percent in [(.068177,'6.8177%'),(.01,'1%'),(.2,'20%')]:
             setup={'null':65,'alpha':.05,'alternative':'>','parameter':'mu'}
             text=' '.join(output.step(7,setup,{'ts':1.6,'df':9},probability,(),False))
-            self.assertIn('IF H0 WERE TRUE, ABOUT '+percent+' OF RANDOM SAMPLES',text)
-            self.assertIn('THIS EXTREME OR MORE EXTREME',text)
+            self.assertIn('p-VALUE=%.10g'%probability,text)
+            self.assertNotIn('IF H0 WERE TRUE',text)
+            self.assertIn('p=1-',text)
             self.assertNotIn('NOT SIMPLE ARITHMETIC',text)
 
     def test_all_nine_steps_include_graph_formulas_and_correct_hypotheses(self):
@@ -162,7 +164,7 @@ class Hypothesis(unittest.TestCase):
         self.assertIn('PE',str(pages[2]))
         self.assertIn('p-pool',str(pages[4]))
         self.assertIn('ALIGNS WITH PE',str(pages[5]))
-        self.assertIn('p IS NOT THE PROBABILITY',str(pages[6]))
+        self.assertIn('TWO TAILS: p=2*',str(pages[6]))
         self.assertIn('REJECT H0',pages[7])
 
     def test_fresh_home_flows_all_four_tests_and_raw_data_release(self):

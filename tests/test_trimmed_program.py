@@ -9,12 +9,14 @@ ROOT = Path(__file__).resolve().parent.parent
 class TrimmedProgram(unittest.TestCase):
     def test_single_program_and_removed_files(self):
         modules = list(ROOT.glob('ST*.py'))
-        # Paired-data, streaming mean and full-screen graph helpers load on demand.
-        # This is an inventory budget, not a measurement of calculator heap use.
-        self.assertLess(sum(p.stat().st_size for p in modules), 384000)
+        # Dedicated math, CI rendering, and graph metadata modules reduce native heap peaks.
+        # Source inventory is measured separately from the Python heap.
+        self.assertLessEqual(len(modules), 183)  # Includes staged regression, card-hand, and probability-work tools.
+        self.assertLess(sum(p.stat().st_size for p in modules), 372771)
         self.assertFalse((ROOT / 'EVOMEM.py').exists())
         self.assertFalse((ROOT / 'EVOPROBE.py').exists())
         self.assertFalse((ROOT / 'STCI.py').exists())
+        self.assertFalse((ROOT / 'STCOUNT.py').exists())
         self.assertFalse((ROOT / 'calculator').exists())
         self.assertFalse((ROOT / 'build_calculator.py').exists())
         for pattern in ('STQUIZ*.py', 'STQ[1-5].py', 'STPRE*.py', 'STPT*.py',
@@ -24,10 +26,10 @@ class TrimmedProgram(unittest.TestCase):
             self.assertEqual(list(ROOT.glob(pattern)), [], pattern)
 
     def test_home_contains_calculators_without_words_quizzes_or_wizard(self):
-        import STHOME
+        import STCIMEAN
         from unittest.mock import patch
-        with patch.object(STHOME.c, 'menu', return_value='0') as menu:
-            STHOME.quick_main()
+        with patch.object(STCIMEAN.c, 'menu', return_value='0') as menu:
+            STCIMEAN.choose()
         items = dict(menu.call_args.args[1])
         self.assertTrue({'2', '3', '4', '5', '6', '9', '10', '11'} <= set(items))
         self.assertEqual(items['1'], 'NORMAL DISTRIBUTION')

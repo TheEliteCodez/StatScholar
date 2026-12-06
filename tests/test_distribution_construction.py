@@ -1,3 +1,4 @@
+import STAT1
 import contextlib
 from fractions import Fraction
 from itertools import product
@@ -13,9 +14,9 @@ import STDIST
 import STNDIST
 import STUNIF
 import STTDIST
-import STMDICE2
+import STDICE2
 import STSAMP1
-import STHOME
+import STCIMEAN
 
 
 class DistributionConstruction(unittest.TestCase):
@@ -56,9 +57,9 @@ class DistributionConstruction(unittest.TestCase):
         for n in (1,2,3,4):
             for face_count in (False,True):
                 with patch.object(c,'call') as call,patch.object(c,'read_size',return_value=3):
-                    STMDICE2.dice_distribution(n,face_count)
+                    STDICE2.dice_distribution(n,face_count)
                 module,func,count,at,title=call.call_args.args
-                self.assertEqual((module,func),('STDIST','discrete_tools'))
+                self.assertEqual((module,func),('STDICE2','discrete_tools'))
                 outcomes=list(product(range(1,7),repeat=n))
                 observed={}
                 for outcome in outcomes:
@@ -111,7 +112,7 @@ class DistributionConstruction(unittest.TestCase):
         self.assertIn('P=6/(12-2)=0.600000',out)
 
     def test_fractional_df_t_probability_and_main_route(self):
-        out,_=flow(STHOME.quick_main,['8','2','8.5','1','0','0','0'])
+        out,_=flow(STAT1.main,['8','2','8.5','1','0','0','0'])
         self.assertIn('DEGREES OF FREEDOM df=8.5',out)
         self.assertIn('PROBABILITY=0.5000000',out)
         self.assertIn('tcdf(-1E99,0.0,8.5)',out)
@@ -122,7 +123,7 @@ import builtins,contextlib,io,STAT1,STCORE as c
 c.view=lambda *args:'exit'
 for answers in (['3','4','1','2','7','1','0','0','0','0','0'],
                 ['8','2','8.5','1','0','0','0'],
-                ['3','14','1','8','5','2','10','3','0','0','0','0']):
+                ['3','3','1','8','5','2','10','3','0','0','0','0']):
  for repeat in range(2):
   pending=iter(answers)
   builtins.input=lambda prompt='':next(pending)

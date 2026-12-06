@@ -1,56 +1,81 @@
+import STCORE as c
+def choose():
+ key=c.menu('PROB > RANDOM EXPERIMENT', [('1','ONE / MULTIPLE DICE'), ('2','DIE + COIN'), ('3','COIN FLIPS'), ('4','52 CARDS'), ('5','ROULETTE'), ('6','SPINNER')],page_size=6)
+ if key=='0':
+  return
+ if key=='1':
+  route= ('STDCMENU','dice_session',None)
+ elif key=='3':
+  route= ('STBEXTRA','wording_session',None,None, (1,2))
+ else:
+  route= ('STEXPER','experiment_session', {'2':'coin','4':'cards','5':'roulette','6':'spinner'}[key],None)
+ return ('solve',route[0],route[1],route[2:])
 import STCORE
-def binomial_model_session():
-  STCORE.heading('B01 IDENTIFY DISTRIBUTION')
-  print('COUNT OF INDEPENDENT RESULTS')
-  n = STCORE.read_int('NUMBER OF TRIALS n: ')
-  p = STCORE.read_exact('CHANCE EACH TRIAL p: ')
-  STCORE.results('B01 DISTRIBUTION', [('X', 'NUMBER OF SUCCESSES'), ('DISTRIBUTION', 'X~Binomial(' + str(n) + ',' + STCORE.exact_text(p) + ')')], ['FIXED n; SAME p; INDEPENDENT', 'n=' + str(n) + ' p=' + STCORE.exact_text(p)])
-  STCORE.call('STBINOM','binomial_session',n,p)
-def symmetry_session():
-  from STBMATH import binomial_exact_event
-  STCORE.heading('B12 COMPARE TAILS')
-  n = STCORE.read_int('NUMBER OF TRIALS n: ')
-  lower = STCORE.read_exact('LEFT EVENT: X LESS THAN: ')
-  upper = STCORE.read_exact('RIGHT EVENT: X MORE THAN: ')
-  raw = input('p (ENTER IF NOT GIVEN): ').strip()
-  left = ('<', lower, 0)
-  right = ('>', upper, 0)
-  work = ['LEFT: X<' + STCORE.exact_text(lower), 'RIGHT: X>' + STCORE.exact_text(upper), 'n=' + str(n)]
-  if raw:
-    p = STCORE.as_ratio(raw)
-    a = binomial_exact_event(n, p, left)
-    b = binomial_exact_event(n, p, right)
-    STCORE.results('B12 TAIL EQUALITY', [('P(LEFT)', a), ('P(RIGHT)', b), ('EQUAL', 'YES' if STCORE.compare_exact(a, b) == 0 else 'NO')], work + ['p=' + STCORE.exact_text(p)])
-  else:
-    same = all((STCORE.event_match(k, *left) == STCORE.event_match(k, *right) for k in range(n + 1)))
-    reflected = all((STCORE.event_match(k, *left) == STCORE.event_match(n - k, *right) for k in range(n + 1)))
-    STCORE.results('B12 GENERAL CLAIM', [('ALWAYS EQUAL', 'YES' if same else 'NO')], work + ['NO p GIVEN: NOT GENERALLY .5', 'AT p=.5 REFLECTED TAILS MATCH' if reflected else 'CHECK THE ACTUAL EVENTS', 'A FIXED n ALONE IS NOT ENOUGH'])
-def shape_tasks():
-  c = STCORE.menu('B12 SHAPE / SYMMETRY', [('1', 'MATCH HISTOGRAM'), ('2', 'COMPARE TAILS')])
-  if c == '1':
-    shape_session()
-  elif c == '2':
-    symmetry_session()
-def shape_session():
-  from STBMATH import binomial_shape, binomial_exact_ratio
-  n = STCORE.read_int('BINOMIAL n ON GRAPH: ')
-  candidates = []
-  for i in range(STCORE.read_size('NUMBER OF p OPTIONS: ', 10)):
-    candidates.append(STCORE.read_exact('CANDIDATE p: '))
-  lines = ['MATCH CENTER, NOT JUST PEAK', 'CENTER mu=n*p', 'p=.5: SYMMETRIC TAILS', 'TAIL SYMMETRY NOT GENERAL']
-  for p in candidates:
-    lines += ['p=' + STCORE.exact_text(p) + ' CENTER=' + STCORE.exact_text(STCORE.rmul((n, 1), p)), binomial_shape(p)]
-  STCORE.view('B12 GRAPH MATCH', lines)
-  for p in candidates:
-    if STCORE.yesno('SHOW TABLE FOR p=' + STCORE.exact_text(p) + '?'):
-      STCORE.paged_results('B12 BAR HEIGHTS', n + 1, lambda k: ('P(' + str(k) + ')', binomial_exact_ratio(n, p, k)),graph=('STGBARS','show',(('binomial',n,p),None,'BINOMIAL SHAPE')))
 def binomial_conditions():
-  conditions = [('IS THE NUMBER OF TRIALS FIXED?', 'FIXED NUMBER OF TRIALS NEEDED'), ('IS EACH RESULT SUCCESS OR NOT?', 'NEED TWO RESULT CATEGORIES'), ('IS THE CHANCE THE SAME EACH TIME?', 'SUCCESS CHANCE MUST STAY SAME'), ('ARE TRIALS INDEPENDENT OR APPROX SO?', 'DEPENDENT TRIALS NOT BINOMIAL')]
-  for prompt, reason in conditions:
-    answer=STCORE.menu(prompt,[('1','YES'),('2','NO'),('3','UNSURE')],('Y','N'))
-    if answer in ('0','3'): return None
-    if answer in ('2','N'):
-      STCORE.results('B01', [('BINOMIAL', 'NO')], [reason, 'SMALL BOX, NO REPLACEMENT: R07'])
-      return False
-  STCORE.results('B01', [('BINOMIAL', 'YES')], ['X=NUMBER OF SUCCESSES', 'n=TRIALS; p=CHANCE EACH', 'REPLACED + SHUFFLED: INDEPENDENT', 'LARGE POP, SMALL SAMPLE:', 'MAY BE APPROX INDEPENDENT', 'FINITE N,n CHECK: BINOMIAL PAGE2 OPTION7'])
-  return True
+ conditions= [('IS THE NUMBER OF TRIALS FIXED?','FIXED NUMBER OF TRIALS NEEDED'), ('IS EACH RESULT SUCCESS OR NOT?','NEED TWO RESULT CATEGORIES'), ('IS THE CHANCE THE SAME EACH TIME?','SUCCESS CHANCE MUST STAY SAME'), ('ARE TRIALS INDEPENDENT OR APPROX SO?','DEPENDENT TRIALS NOT BINOMIAL')]
+ for prompt,reason in conditions:
+  answer=STCORE.menu(prompt, [('1','YES'), ('2','NO'), ('3','UNSURE')], ('Y','N'))
+  if answer in ('0','3'):
+   return None
+  if answer in ('2','N'):
+   STCORE.results('B01', [('BINOMIAL','NO')], [reason,'SMALL BOX, NO REPLACEMENT: R07'])
+   return False
+ STCORE.results('B01', [('BINOMIAL','YES')], ['X=NUMBER OF SUCCESSES','n=TRIALS; p=CHANCE EACH','REPLACED + SHUFFLED: INDEPENDENT','LARGE POP, SMALL SAMPLE:','MAY BE APPROX INDEPENDENT','FINITE N,n CHECK: BINOMIAL PAGE2 OPTION7'])
+ return True
+WORDS= {'=':'EXACTLY','<=':'AT MOST','>=':'AT LEAST','<':'LESS THAN','>':'MORE THAN','[]':'BETWEEN','()':'BETWEEN','[)':'BETWEEN','(]':'BETWEEN','!=':'NOT EQUAL'}
+def read_parameters():
+ return (c.read_int('TRIALS n: '),c.read_exact('CHANCE p (DECIMAL OR %): '))
+def wording_session(first=None,n=None,p=None):
+ style,places= ('D',4)
+ threshold= (1,20)
+ cache= {}
+ while True:
+  op=first or c.choice_pages('BINOMIAL > QUESTION WORDS',c.call('STBW2','pages'))
+  first=None
+  if op is None:
+   return
+  if op=='conditions':
+   eligible=c.call('STBEXTRA','binomial_conditions')
+   if eligible is None:
+    continue
+   key=c.menu('MODEL CHECK > NEXT', [('1','CONTINUE BINOMIAL')]if eligible else [('2','EXACT WITHOUT REPLACEMENT')])
+   if key=='1':
+    first='='
+   elif key=='2':
+    c.call('STVENN','sample_session')
+   continue
+  if op=='cheat':
+   c.call('STBHELP','cheat_sheet')
+   continue
+  if op=='finite':
+   total,draws,replaced,small=c.call('STFINITE','finite_check')
+   items= [('1','EXACT WITHOUT REPLACEMENT')]if not replaced else []
+   if replaced or small:
+    items.append(('2','CONTINUE BINOMIAL'))
+   key=c.menu('FINITE MODEL > NEXT',items)
+   if key=='1':
+    targets=c.read_int('EXACT TARGET COUNT K: ')
+    c.call('STSAMP1','sample_tasks',total,targets,draws)
+   elif key=='2':
+    n=draws
+    p=c.read_exact('CHANCE EACH TRIAL p: ')
+    cache= {}
+    first='='
+   continue
+  if op=='sample':
+   c.call('STVENN','sample_session')
+   continue
+  if n is None:
+   if p is None:
+    n,p=read_parameters()
+   else:
+    n=c.read_int('TRIALS n: ')
+  if op=='tables':
+   c.call('STBHELP','tables',n,p)
+   continue
+  if op in ('stats','usual','shape','model','full'):
+   c.call('STBHELP','parameter_results',op,n,p)
+   continue
+  n,p,style,places,threshold,done=c.call('STBWEVT','event_session',n,p,op,style,places,threshold,cache)
+  if done:
+   return

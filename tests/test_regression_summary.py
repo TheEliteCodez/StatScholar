@@ -61,7 +61,7 @@ import builtins,contextlib,gc,io,sys,types,weakref
 import STAT1,STCORE as c
 original=builtins.__import__;refs=[];trefs=[];stages=[]
 def guarded(name,*args,**kwargs):
-    assert name not in ('STVIN','STWORK','STREG','STREGIN','STREGWK','STREGPR','STDEFS','STGPEN','STGCURV'),name
+    assert name not in ('STVIN','STTBALL','STREG','STREGSES','STREGWK','STREGPR','STDEFS','STGPEN','STGCURV'),name
     module=original(name,*args,**kwargs)
     if name in ('STTCRIT','STREGSUM'):
         stages.append(name)

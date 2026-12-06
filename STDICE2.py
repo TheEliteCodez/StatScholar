@@ -1,51 +1,89 @@
 import STCORE
+def dice_distribution(n,face_count=False):
+ if n<1:
+  raise ValueError('USE AT LEAST ONE DIE')
+ if face_count:
+  face=STCORE.read_size('TARGET FACE (1-6): ',6)
+  STCORE.call('STDICE2','discrete_tools',n+1,lambda k: ((k,1),STCORE.call('STBHELP','binomial_exact_ratio',n,(1,6),k)),'DICE COUNT FACE '+str(face))
+ else:
+  STCORE.call('STDICE2','discrete_tools',5*n+1,lambda i: ((n+i,1),STCORE.ratio(STCORE.call('STDICE2','dice_event_count',n,'2',n+i),6**n)),'DICE SUM')
 def read_pair_event():
-  key=STCORE.menu('DICE > DESCRIBE EVENT',[('1','SUM'),('2','FIRST DIE'),('3','SECOND DIE'),('4','DOUBLES / SAME'),('5','BOTH EVEN'),('6','BOTH ODD'),('7','AT LEAST ONE FACE'),('8','SUM IS ODD'),('9','SUM IS EVEN'),('10','AT LEAST ONE EVEN')])
-  if key=='0': return None
-  kind={'1':'sum','2':'first','3':'second','4':'doubles','5':'even','6':'odd','7':'face','8':'sumodd','9':'sumeven','10':'anyeven'}[key]
-  op='='
-  value=0
-  if key in ('1','2','3'):
-    op=STCORE.choice_pages('DICE > WORDS',((('EXACTLY','='),('AT MOST','<='),('AT LEAST','>='),('LESS THAN','<'),('MORE THAN','>'),('BETWEEN','[]')),))
-    if op is None: return None
-    if op=='[]':
-      event=STCORE.call('STBWE','read_event',op)
-      return (kind,)+event if event else None
-    value=STCORE.read_int('VALUE: ')
-  elif key=='7': value=STCORE.read_size('FACE (1..6): ',6)
-  return kind,op,value
+ return STCORE.call('STDEVENT','read_pair_event')
 def dice_session(word=None):
-  n=STCORE.read_int('HOW MANY FAIR 6-SIDED DICE: ')
-  pending={'and':'2','or':'3'}.get(word) if n==2 else None
-  if word and word not in ('and','or'): STCORE.call('STMDICE','word_event',n,word)
-  if n!=2:
-    STCORE.call('STDICE','solver_multi_dice',n)
-    return
-  while True:
-    key=pending or STCORE.menu('TWO DICE > QUESTION',[('1','ONE EVENT / SUM / FIRST'),('2','A AND B / BOTH'),('3','A OR B'),('4','SAMPLE SPACE'),('5','FACE COUNTS / MORE EVENTS'),('6','CHANGE DICE COUNT'),('7','SUM DISTRIBUTION / TABLE / STATS'),('8','FACE COUNT TABLE / STATS')])
-    pending=None
-    if key=='0': return
-    if key in ('7','8'):
-      STCORE.call('STMDICE2','dice_distribution',n,key=='8');continue
-    if key=='6':
-      n=STCORE.read_int('NUMBER OF DICE: ')
-      if n!=2: STCORE.call('STDICE','solver_multi_dice',n)
-      n=2
-      continue
-    if key=='4':
-      STCORE.call('STGDIAG','dice')
-      continue
-    if key=='5':
-      STCORE.call('STDICE','solver_multi_dice',n);continue
-    first=read_pair_event()
-    if first is None: continue
-    second=read_pair_event() if key in ('2','3') else None
-    if key in ('2','3') and second is None: continue
-    join='OR' if key=='3' else 'AND'
-    p=STCORE.call('STDICE','pair_probability',first,second,join)
-    STCORE.results('DICE > '+join if second else 'DICE > EVENT',[('P',p),('FRACTION',STCORE.answer_text(p,'F')),('SUCCESSFUL',STCORE.number(STCORE.rmul(p,(36,1)))),('TOTAL',36)],['ORDERED PAIRS: FIRST,SECOND','AND: BOTH CONDITIONS HOLD','OR: EITHER; COUNT OVERLAP ONCE','FIRST/SECOND DISTINGUISHED'],drawing=['HOW TO DRAW: TWO-DICE GRID','6 ROWS FOR FIRST DIE 1..6.','6 COLUMNS FOR SECOND DIE 1..6.','EACH CELL IS AN ORDERED PAIR.','MARK CELLS SATISFYING THE EVENT.','AND: BOTH; OR: EITHER ONCE.','P=MARKED CELLS / 36.'],graph=('STGDIAG','dice',(first,second,join)))
-    show=STCORE.menu('DICE > NEXT',[('1','ANOTHER EVENT'),('2','LIST MATCHING OUTCOMES')])
-    if show=='0': return
-    if show=='2':
-      lines=['('+str(a)+','+str(b)+')' for a,b in STCORE.call('STDICE','pair_outcomes',first,second,join)]
-      STCORE.call('STPAGE','text_pages','SUCCESSFUL ORDERED PAIRS',', '.join(lines) or 'NONE')
+ return STCORE.call('STDCMENU','dice_session',word)
+
+import STCORE as c
+def prepare(count,row_at):
+ from STCORE import rsum
+ order= []
+ for i in range(count):
+  x,p=row_at(i)
+  if c.compare_exact(p,0)<0 or c.compare_exact(p,1)>0:
+   raise ValueError('TABLE PROBABILITIES MUST BE 0..1')
+  at=len(order)
+  while at and c.compare_exact(row_at(order[at-1])[0],x)>0:
+   at-=1
+  order.insert(at,i)
+ starts= [i for i in range(count)if i==0 or c.compare_exact(row_at(order[i])[0],row_at(order[i-1])[0])!=0]
+ def row(i):
+  low=starts[i]
+  high=starts[i+1]if i+1<len(starts)else len(order)
+  return (row_at(order[low])[0],rsum((row_at(order[j])[1]for j in range(low,high))))
+ count=len(starts)
+ return [row(i)for i in range(count)]
+def discrete_tools(count,row_at,title,approximate=False):
+ rows=c.call('STDICE2','prepare',count,row_at)
+ row_at=None
+ count=len(rows)
+ total=c.rsum((p for x,p in rows))
+ note= ['X=VALUE; P=P(X=x); CDF=P(X<=x).','SUM P='+c.exact_text(total),'ROUNDED INPUT: APPROXIMATE OUTPUT.'if approximate else'EXACT ENTERED MODEL.']
+ drawing=c.call('STSAMP1','bars',c.exact_text(rows[0][0]),c.exact_text(rows[-1][0]))
+ while True:
+  key=c.menu(title+' > TABLE TOOLS',[('1','PROBABILITY TABLE / BAR HEIGHTS'),('2','CUMULATIVE PROBABILITY TABLE'),('3','WORK TABLE: P, xP, x^2P'),('4','PERCENTILE / DISCRETE CUTOFF'),('5','EXPECTED FREQUENCIES'),('6','MEAN / VAR / SD / SUMS')])
+  if key=='0':
+   return
+  c.call(('STDTQ1','STDTQ2','STDTQ3','STDTQ4','STDTQ5','STCOUNT3')[int(key)-1],'show',key,title,rows,note,drawing,approximate,total)
+from STCOMB import ncr
+def solver_dice_space():
+ n=STCORE.read_int('# DICE: ')
+ STCORE.results('C02 DICE OUTCOMES',[('TOTAL',(6**n,1))],['6^'+str(n)])
+def dice_sum_at_most(n,value):
+ if value<n:
+  return 0
+ if value>=6*n:
+  return 6**n
+ count=0
+ for j in range(min(n,(value-n)//6)+1):
+  term=ncr(n,j)*ncr(value-6*j,n)
+  count+=-term if j%2 else term
+ return count
+def dice_event_count(n,event,value=0):
+ total=6**n
+ if event=='1':
+  return total
+ if event=='2':
+  return dice_sum_at_most(n,value)-dice_sum_at_most(n,value-1)
+ if event=='3':
+  return dice_sum_at_most(n,value)
+ if event=='4':
+  return total-dice_sum_at_most(n,value-1)
+ if event=='5':
+  return total-5**n
+ if event=='6':
+  if value<0 or value>n:
+   return 0
+  return ncr(n,value)*5** (n-value)
+ if event=='7':
+  return 5**n
+ if event in ('8','9'):
+  return 3**n
+ if event=='10':
+  return total-3**n
+ if event=='11':
+  return 6
+ if event=='12':
+  return 1
+def solver_multi_dice(n=None):
+ return STCORE.call('STMDICE2','solver_multi_dice',n)
+def word_event(n,word,sum_only=False):
+ return STCORE.call('STMDICE2','word_event',n,word,sum_only)

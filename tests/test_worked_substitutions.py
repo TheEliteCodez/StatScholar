@@ -4,20 +4,20 @@ import unittest
 from unittest.mock import patch
 
 import STCORE as c
-import STCIPROP as prop
+import STCINUM as prop
 import STCIMEAN as means
 import STCIMOE as moe
 import STHYPR as hp
 import STHYME as hm
 import STHYRES as hr
 import STBNWK as binwork
-import STWORK as work
+import STTBALL as work
 import STDWK as datawork
 import STDMATH as data
-import STCOUNT as count
-import STCOUNT5 as money
+import STCOUNT4 as count
+import STCOUNT6 as money
 import STCOUNT6 as counting
-import STCOMB
+import STCLTXE
 import STPROB as probability
 import STPCT
 
@@ -64,7 +64,7 @@ class WorkedSubstitutions(unittest.TestCase):
         self.assertIn('SE=sqrt(0.5*(1-0.5)*(1/100+1/100))',str(pooled['se_work']))
         result=hm.two(100,15,25,105,8,40)
         self.assertIn('df=(9+1.6)^2/(9^2/(25-1)+1.6^2/(40-1))=',str(result['se_work']))
-        for alternative,expression in [('<','TI APPROX: tcdf(-9999,'),('>','TI APPROX: tcdf('),('!=','TI APPROX: 2*tcdf(')]:
+        for alternative,expression in [('<','p=P(T <='),('>','p=1-P(T <='),('!=','p=2*P(T >=')]:
             setup={'null':0,'alpha':.05,'alternative':alternative,'parameter':'mu1-mu2','claim':alternative,'context':'mean difference','random':'PASS'}
             p,cv,reject=hr.inference(result['ts'],.05,alternative,result['df'])
             lines=hr.step(7,setup,result,p,cv,reject)
@@ -123,7 +123,7 @@ class WorkedSubstitutions(unittest.TestCase):
         text=flow(counting.win_loss_session,['.5','2','10','3','1','0'])
         self.assertIn('P(WIN)=(0.5)^2=0.25',text)
         self.assertIn('(-3*0.75)',text);self.assertIn('(10*0.25)',text)
-        with patch.object(STCOMB,'factorial',side_effect=AssertionError('Do not allocate factorials')):
+        with patch.object(STCLTXE,'factorial',side_effect=AssertionError('Do not allocate factorials')):
             self.assertIn('P(100000,2)=100000!/99998!=9999900000',flow(counting.solver_npr,['100000','2','1']))
             self.assertIn('C(100000,2)=100000!/(2!*99998!)=4999950000',flow(counting.solver_ncr,['100000','2','1']))
 

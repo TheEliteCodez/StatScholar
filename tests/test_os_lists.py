@@ -40,7 +40,8 @@ class CalculatorLists(unittest.TestCase):
         self.assertIn('x-bar=6.0000; s=3.1623; n=5',output)
         self.assertIn('DF=4.00',output)
         self.assertIn('t*=2.7764',output)
-        self.assertIn('HOW TO DRAW: CONFIDENCE INTERVAL',output)
+        self.assertIn('LEFT END=',output)
+        self.assertNotIn('HOW TO DRAW:',output)
         self.assertEqual(sum('NUMBER OF VALUES' in p for p in prompts),1)
 
     def test_other_builtin_lists_and_manual_entry(self):

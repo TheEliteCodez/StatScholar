@@ -18,8 +18,8 @@ sys.path.insert(0,str(ROOT))
 import STAT1
 import STCORE as c
 
-STAGES=('STREGIN','STREG','STTCRIT','STREGWK','STREGPR','STREGDEF','STREGTXT','STGSCAT','STGRT','STREGSUM')
-BLOCKED=('STVIN','STWORK','STDEFS','STSTUDY','STGPEN','STGCURV')
+STAGES=('STREG','STTCRIT','STREGWK','STREGPR','STREGD1','STREGTXT','STREGIN','STGSCAT','STGRT','STREGSUM','STREGANS','STREGED')
+BLOCKED=('STVIN','STTBALL','STDEFS','STSTHELP','STGPEN','STGCURV')
 BOOKS=list(zip([248,680,286,906,453,907,838,301,434],
                [25.36,47.6,29.02,70.42,35.71,69.49,54.66,18.07,25.38]))
 
@@ -64,8 +64,9 @@ def run():
         observe(name)
         return module
     def call(name,function,*args):
+        entered = name in sys.modules
         result=original_call(name,function,*args)
-        if name in STAGES:
+        if name in STAGES and not entered:
             gc.collect()
             assert name not in sys.modules,('Stage module retained',name)
             assert all(r() is None for r in refs.get(name,())),('Stage functions/classes retained',name)
@@ -76,7 +77,7 @@ def run():
         menus.setdefault(title,set()).add(key)
         return key
     def choice():
-        if sys._getframe(1).f_globals.get('__name__')=='STPAGE':return 'N'
+        if sys._getframe(1).f_globals.get('__name__') in ('STPCT','STTEXT'):return 'N'
         return original_choice()
     ti=types.ModuleType('ti_system');events=itertools.cycle((0,105,0))
     ti.get_key=lambda mode:next(events)
@@ -103,9 +104,10 @@ def run():
                         current.clear();current.update(xs=[p[0] for p in points],ys=[p[1] for p in points])
                         start=len(imports)
                         data=['2','1','2'] if label=='lists100' else ['1',str(len(points))]+[str(v) for pair in points for v in pair]
-                        inference=['8'] if label=='constant' else ['8','1','8','2']
-                        answers=prefix+data+['x','y','.05','1','2','3',str(x),'4',str(x),'30','5','6','7','11']+inference+[
-                            '9','4','2',str(x),'10']+[str(i) for i in range(1,16)]+['0','3',str(x),'0','0','0']
+                        inference=['10','4'] if label=='constant' else ['10','4','1','10','4','2']
+                        answers=prefix+data+['x','y','.05','1','2','3',str(x),'4',str(x),'30','5','1','5','2','6',
+                            '7','0','8','9','10','1','10','2','10','3','10','8']+inference+[
+                            '10','5','4','2',str(x),'10','6']+[str(i) for i in range(1,16)]+['0','10','7',str(x),'0','0','0']
                         pending=iter(answers)
                         def read(prompt=''):
                             try:return next(pending)
@@ -134,19 +136,19 @@ def run():
             builtins.input=lambda prompt='':next(pending)
             with contextlib.redirect_stdout(io.StringIO()) as output:STAT1.main()
             assert 'ANSWER='+expected in output.getvalue()
-            assert not list(pending) and not c.topic_modules() and not refs
+            assert not (left:=list(pending)) and not c.topic_modules() and not refs,(left,c.topic_modules(),tuple(refs),failures[:1])
             runs.append({'dataset':'given-regression','r':r,'x':x,'answer':expected,'status':'PASS'})
         # Definitions without observations; cancellation before fitting.
         for answers in (['16','2']+[str(i) for i in range(1,16)]+['0','0','0'],['16','1','0','0','0']):
             current.clear();pending=iter(answers);builtins.input=lambda prompt='':next(pending)
             with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
-            assert not list(pending) and not c.topic_modules() and not refs
+            assert not (left:=list(pending)) and not c.topic_modules() and not refs,(left,c.topic_modules(),tuple(refs),failures[:1])
             runs.append({'dataset':'definitions/cancel','status':'PASS'})
     finally:
         builtins.__import__=original_import;builtins.input=original_input
         c.call=original_call;c.menu=original_menu;c.read_choice=original_choice;c.wait_key=original_wait
     choices=menus.get('REGRESSION / CORRELATION',set())
-    assert set(map(str,range(12)))<=choices,choices
+    assert set(map(str,range(11)))<=choices,choices
     assert set(map(str,range(16)))<=menus['REGRESSION DEFINITIONS']
     return {'scope':'Desktop stage lifetimes, real menus/math/viewers, stubbed TI lists/plot/keys; source bytes are not heap bytes.',
         'blocked_imports':BLOCKED,'runs':runs,'failures':failures,

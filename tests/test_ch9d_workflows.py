@@ -65,7 +65,7 @@ for question,answers,expected in cases:
   assert 'GROUP 1 NORMALITY: VERIFY' in lines(1)
  if question=='20':
   assert len(cvs)==2 and abs(cvs[0]+cv)<1e-7
-  assert any('SHADE BOTH TAILS' in line for line in lines(6))
+  assert any('CV ' in line and 'ALIGNS WITH' in line for line in lines(6))
 print('CH9D_CALCULATION_WORKFLOWS=PASS')
 '''
         run=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,
