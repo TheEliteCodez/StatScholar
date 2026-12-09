@@ -19,7 +19,7 @@ def show_distribution(total,targets,draws,summary=False):
  work= ['C(K,k)*C(N-K,n-k)/C(N,n)','N='+str(total)+' K='+str(targets)+' n='+str(draws),'E(X)=n*K/N','WITHOUT REPLACEMENT']
  if draws==2:
   work+= ['EXACTLY ONE IN TWO:','D THEN G + G THEN D',str(targets)+'/'+str(total)+' * '+str(total-targets)+'/'+str(total-1)+' + '+str(total-targets)+'/'+str(total)+' * '+str(targets)+'/'+str(total-1)]
- c.paged_results('R07 DISTRIBUTION',count+ (1 if summary else 0),row,work,drawing=c.call('STSAMP1','bars',low,low+count-1),graph=('STGBARS','show',(('hyper',total,targets,draws),None,'HYPERGEOMETRIC')))
+ c.paged_results('WITHOUT REPLACEMENT TABLE',count+ (1 if summary else 0),row,work,drawing=c.call('STSAMP1','bars',low,low+count-1),graph=('STGBARS','show',(('hyper',total,targets,draws),None,'HYPERGEOMETRIC')))
 def event_probability(total,targets,draws,event):
  return c.call('STHGMATH','event_probability',total,targets,draws,event)
 def hyper_distribution(npop,targets,draws):
@@ -37,7 +37,7 @@ def venn(total,a,b,both):
 def show(key,total,targets,draws,word):
  if key=='2':
   mean,var,sd=c.call('STSAMP1','moments',total,targets,draws)
-  c.results('R02/R03',[('mu',mean),('VAR',var),('sigma',sd)],['mu=n*K/N','VAR=n*(K/N)*(1-K/N)*(N-n)/(N-1)','SD=SQRT(VAR)'],drawing=c.call('STSAMP1','bars',max(0,draws- (total-targets)),min(draws,targets)),graph=('STGBARS','show',(('hyper',total,targets,draws),None,'HYPERGEOMETRIC')))
+  c.results('WITHOUT REPLACEMENT: STATS',[('mu',mean),('VAR',var),('sigma',sd)],['mu=n*K/N','VAR=n*(K/N)*(1-K/N)*(N-n)/(N-1)','SD=SQRT(VAR)'],drawing=c.call('STSAMP1','bars',max(0,draws- (total-targets)),min(draws,targets)),graph=('STGBARS','show',(('hyper',total,targets,draws),None,'HYPERGEOMETRIC')))
  else:
   if word:
    event=c.call('STBW2','read_event',word)
@@ -49,9 +49,9 @@ def show(key,total,targets,draws,word):
   p=c.call('STSAMP1','event_probability',total,targets,draws,event)
   if key=='4':
    cutoff=c.as_ratio(input('UNUSUAL CUTOFF (ENTER=.05): ').strip()or'.05')
-   c.results('R06 UNUSUAL EVENT',[('P(EVENT)',p),('UNUSUAL','YES'if c.compare_exact(p,cutoff)<=0 else'NO')],['UNUSUAL IF P<=CUTOFF','CUTOFF='+c.exact_text(cutoff),'USE LOWER TAIL FOR FEW','UPPER TAIL FOR MANY','EVIDENCE UNDER THE MODEL','NOT PROOF OF A CAUSE'])
+   c.results('WITHOUT REPLACEMENT: UNUSUAL',[('P(EVENT)',p),('UNUSUAL','YES'if c.compare_exact(p,cutoff)<=0 else'NO')],['UNUSUAL IF P<=CUTOFF','CUTOFF='+c.exact_text(cutoff),'USE LOWER TAIL FOR FEW','UPPER TAIL FOR MANY','EVIDENCE UNDER THE MODEL','NOT PROOF OF A CAUSE'])
   else:
-   c.results('R07 EVENT',[('P',p)],['WITHOUT REPLACEMENT; HYPERGEOMETRIC','N=%d K=%d n=%d'% (total,targets,draws),'P=SUM(C(K,k)*C(N-K,n-k))/C(N,n)','EVENT: X '+event[0]+' '+c.exact_text(event[1])+ (' TO '+c.exact_text(event[2])if event[0]in ('[]','()','[)','(]')else''),'ADD MATCHING EXACT PROBABILITIES'],drawing=c.call('STSAMP1','bars',max(0,draws- (total-targets)),min(draws,targets),event),graph=('STGBARS','show',(('hyper',total,targets,draws),event,'HYPERGEOMETRIC')))
+   c.results('WITHOUT REPLACEMENT: EVENT',[('P',p)],['WITHOUT REPLACEMENT; HYPERGEOMETRIC','N=%d K=%d n=%d'% (total,targets,draws),'P=SUM(C(K,k)*C(N-K,n-k))/C(N,n)','EVENT: X '+event[0]+' '+c.exact_text(event[1])+ (' TO '+c.exact_text(event[2])if event[0]in ('[]','()','[)','(]')else''),'ADD MATCHING EXACT PROBABILITIES'],drawing=c.call('STSAMP1','bars',max(0,draws- (total-targets)),min(draws,targets),event),graph=('STGBARS','show',(('hyper',total,targets,draws),event,'HYPERGEOMETRIC')))
 def sample_tasks(total,targets,draws,word=None):
  while True:
   key='1'if word else c.menu('HYPERGEOMETRIC / SAME DATA',[('1','EVENT PROBABILITY'),('2','MEAN / VAR / SD'),('3','AT LEAST ONE'),('4','UNUSUAL EVENT'),('5','SHOW DISTRIBUTION'),('6','BINOMIAL CONDITIONS'),('7','CHANGE DATA'),('9','BAR HEIGHTS / DRAWING STEPS'),('10','TABLE / CDF / WORK / CUTOFF')])

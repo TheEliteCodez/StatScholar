@@ -48,14 +48,30 @@ def binomial_exact_event(n,p,event):
   if value[0]%value[1]:
    return (0,1)
   return binomial_exact_ratio(n,p,value[0]//value[1])
- term=b**n
+ from STBW2 import event_bounds
+ if event[0]=='!=':
+  point=binomial_exact_event(n,p,('=',event[1],0))
+  return (point[1]-point[0],point[1])
+ low,high=event_bounds(n,event)
+ low,high=max(0,low),min(n,high)
+ if low>high:
+  return (0,1)
+ if low==0 and high==n:
+  return (1,1)
+ # Sum the fewest terms: the requested interval or its complement.
+ complement=high-low+1>n-high+low
+ ranges=((0,low-1),(high+1,n))if complement else((low,high),)
  numerator=0
- for k in range(n+1):
-  if STCORE.event_match(k,*event):
+ for start,end in ranges:
+  if start>end:
+   continue
+  term=ncr(n,start)*a**start*b**(n-start)
+  for k in range(start,end+1):
    numerator+=term
-  if k<n:
-   term=term* (n-k)*a// ((k+1)*b)
- return STCORE.ratio(numerator,den**n)
+   if k<end:
+    term=term*(n-k)*a//((k+1)*b)
+ total=den**n
+ return STCORE.ratio(total-numerator if complement else numerator,total)
 def usual_counts(n,p):
  exact_p=STCORE.to_ratio(p)
  mean=STCORE.rmul((n,1),exact_p)

@@ -1,5 +1,8 @@
 import STCORE as c
 from STCORE import compare_exact,ratio,rdiv,radd,rmul
+
+def read_values(count):
+ return [c.read_exact('VALUE '+str(i+1)+': ')for i in range(count)]
 def to_ratio(value):
  if isinstance(value,tuple):
   return value

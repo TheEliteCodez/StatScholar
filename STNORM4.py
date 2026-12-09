@@ -26,11 +26,21 @@ def axis_lines(mean,sd,start,observations=()):
   lines.insert(0,''.join(marks).rstrip()or'NO OBSERVATION IN THIS PANEL')
  return lines+keys
 def show_axes(title,mean,sd,observations=()):
+ import STNOBS,STEFMT
  if not sd[0]:
   c.view(title,['SD=0: z AXIS UNDEFINED','ALL MODEL VALUES EQUAL MEAN'])
   return
  lines= []
- for start in (-3,-1,1):
+ starts=[-3,-1,1]
+ if observations:
+  import math
+  for x in observations:
+   z=c.number(c.call('STNOBS','z_value',x,mean,sd))
+   if z < -3 or z > 3:
+    start=int(math.floor(z))-1
+    if start not in starts:
+     starts.append(start)
+ for start in sorted(starts):
   panel=axis_lines(mean,sd,start,observations)
   lines+=panel+ ['']* (-len(panel)%c.VIEW_LINES)
  c.view(title,lines)
@@ -58,6 +68,8 @@ def relative_session():
     c.call('STNORM4','show_axes','AXES '+name+' (* = OBSERVATION)',mean,sd,(x,))
     c.results('AXES '+name,[('z='+str(z)+' x',c.call('STNOBS','x_value',(z,1),mean,sd))for z in range(-3,4)]+ [('OBSERVATION x',x),('OBSERVATION z',c.call('STNOBS','z_value',x,mean,sd))],[])
 def usual_data(values,stats,title,inclusive,population=False):
+ # Share helpers across observations; STCORE.call releases them on return.
+ import STNOBS,STEFMT
  variance=stats['POPULATION VARIANCE'if population else'SAMPLE VARIANCE s^2']
  if variance=='DNE':
   c.view(title,['NEED TWO VALUES FOR SAMPLE SD'])
@@ -70,4 +82,5 @@ def usual_data(values,stats,title,inclusive,population=False):
    answers.append((c.exact_text(x),result))
  if len(answers)==2:
   answers.append(('UNUSUAL OBSERVATIONS','NONE'))
- c.results(title,answers,['SAMPLE MEAN +/- 2s','BOUNDARIES ARE UNUSUAL'if inclusive else'BOUNDARIES ARE USUAL','CLASSIFICATION USES UNROUNDED VARIANCE'])
+ work=c.call('STNOBS','usual_work',stats['MEAN'],sd,answers[0][1],answers[1][1])
+ c.results(title,answers,work+['POPULATION MEAN +/- 2 SD'if population else'SAMPLE MEAN +/- 2s','BOUNDARIES ARE UNUSUAL'if inclusive else'BOUNDARIES ARE USUAL','CLASSIFICATION USES UNROUNDED VARIANCE'])

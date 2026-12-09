@@ -1,12 +1,12 @@
 import STCORE
 def solver_multi_dice(n=None):
- STCORE.heading('C07 MULTIPLE DICE')
+ STCORE.heading('MULTIPLE DICE')
  if n is None:
   n=STCORE.read_int('HOW MANY FAIR 6-SIDED DICE: ')
  if n<1:
   raise ValueError('USE AT LEAST ONE DIE')
  while True:
-  event=STCORE.menu('C07 EVENT', [('1','TOTAL OUTCOMES'), ('2','SUM ='), ('3','SUM <='), ('4','SUM >='), ('5','AT LEAST ONE FACE'), ('6','EXACTLY r OF A FACE'), ('7','NO DICE OF A FACE'), ('8','ALL EVEN'), ('9','ALL ODD'), ('10','AT LEAST ONE EVEN'), ('11','ALL SAME'), ('12','ALL = ONE FACE'), ('13','SUM LESS / MORE / BETWEEN'), ('14','CHANGE DICE COUNT'), ('15','COUNT OF A FACE: ANY WORDING'), ('16','SUM DISTRIBUTION / TABLE / STATS'), ('17','FACE COUNT TABLE / STATS')])
+  event=STCORE.menu('DICE: QUESTION', [('1','TOTAL OUTCOMES'), ('2','SUM ='), ('3','SUM <='), ('4','SUM >='), ('5','AT LEAST ONE FACE'), ('6','EXACTLY r OF A FACE'), ('7','NO DICE OF A FACE'), ('8','ALL EVEN'), ('9','ALL ODD'), ('10','AT LEAST ONE EVEN'), ('11','ALL SAME'), ('12','ALL = ONE FACE'), ('13','SUM LESS / MORE / BETWEEN'), ('14','CHANGE DICE COUNT'), ('15','COUNT A FACE: ANY WORDING'), ('16','SUM TABLE / STATS'), ('17','FACE COUNT TABLE / STATS')])
   if event=='0':
    return
   if event in ('16','17'):
@@ -30,7 +30,7 @@ def solver_multi_dice(n=None):
    good=STCORE.call('STBHELP','binomial_exact_event',n, (1,6),ev)
    total=6**n
    successful=good[0]* (total//good[1])
-   STCORE.results('C07 FACE COUNT', [('P',good), ('SUCCESSFUL',str(successful))], ['FAIR INDEPENDENT DICE','COUNT FACE '+str(face)+' IN n='+str(n)+' DICE','X~Binomial(n,1/6)'])
+   STCORE.results('DICE: FACE COUNT', [('P',good), ('SUCCESSFUL',str(successful))], ['FAIR INDEPENDENT DICE','COUNT FACE '+str(face)+' IN n='+str(n)+' DICE','X~Binomial(n,1/6)'])
    continue
   value=0
   steps= ['FAIR INDEPENDENT DICE','n='+str(n),'TOTAL=6^n='+str(6**n)]
@@ -53,7 +53,7 @@ def solver_multi_dice(n=None):
   if event!='1':
    steps+=STCORE.call('STDMWORK','dice_count',n,event,value,good)
   answers= [('TOTAL OUTCOMES',str(6**n))]if event=='1'else [('P',STCORE.ratio(good,6**n)), ('SUCCESSFUL',str(good))]
-  STCORE.results('C07',answers,steps)
+  STCORE.results('DICE PROBABILITY',answers,steps)
 def word_event(n,word,sum_only=False):
  key='2'if sum_only else'1'if word=='one'else STCORE.menu('DICE: WHAT IS COUNTED?', [('1','DICE SHOWING ONE FACE'), ('2','SUM OF ALL DICE')])
  if key=='0':

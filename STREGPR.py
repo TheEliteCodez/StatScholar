@@ -3,6 +3,9 @@ def predict(result,x):
  return result['my']+result['slope']*(x-result['mx'])
 
 def rounded_prediction(result,ylabel,defer=False):
+ c.heading('ROUND MODEL / LINE ANSWER')
+ print('ALWAYS EVALUATES FITTED LINE')
+ print('USES UNROUNDED COEFFICIENTS')
  digits=c.read_int('EQUATION SIGNIFICANT DIGITS: ')
  places=c.read_int('PREDICTION DECIMAL PLACES: ')
  x=c.read_number('x TO PREDICT: ')
@@ -15,6 +18,14 @@ def rounded_prediction(result,ylabel,defer=False):
   return page
  return c.view(*page)
 def show(result,points,ylabel,residual=False,defer=False,best=False,xlabel='x'):
+ if best:
+  c.heading('BEST PREDICTION: LINE / MEAN')
+  print('COURSE RULE: OUTSIDE x RANGE')
+  print('DNE; WITHIN: LINE IF r IS')
+  print('SIGNIFICANT, OTHERWISE MEAN y')
+ elif not residual:
+  c.heading('EVALUATE FITTED LINE')
+  print('ALWAYS USES THE FITTED LINE')
  x=c.read_number('x TO PREDICT: ')
  predicted=predict(result,x)
  outside=x<min((p[0]for p in points))or x>max((p[0]for p in points))

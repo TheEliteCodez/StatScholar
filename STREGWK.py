@@ -19,7 +19,7 @@ class RegressionWork(PairWork):
   self.xlabel=xlabel
   self.ylabel=ylabel
  def __len__(self):
-  return len(self.points)+ (26 if self.result['r']is None else 36)
+  return len(self.points)+ (26 if self.result['r']is None else 38)
  def __iter__(self):
   result=self.result
   alpha=self.alpha
@@ -35,6 +35,9 @@ class RegressionWork(PairWork):
   yield ('xbar=%.6g; ybar=%.6g'% (result['mx'],result['my']))
   yield ('SLOPE=%.5g; INT=%.5g'% (result['slope'],result['intercept']))
   yield ('NO CORRELATION TEST'if r is None else'REJECT H0'if p<=alpha else'FAIL TO REJECT H0')
+  if p is not None:
+   for line in c.p_words(p,alpha,'!='):
+    yield line
   yield ('yhat=%.10g*x %s %.10g'% (result['slope'],'-'if result['intercept']<0 else'+',abs(result['intercept'])))
   yield ('SLOPE b=%.10g'%result['slope'])
   yield ('INTERCEPT a=%.10g'%result['intercept'])

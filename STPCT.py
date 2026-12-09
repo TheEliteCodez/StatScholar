@@ -85,4 +85,4 @@ def category_session():
    continue
   i=int(key)-1
   selected=i
-  c.results('F02 / P01 / P02', [('P('+labels[i]+')',c.ratio(counts[i],total)), ('P(NOT)',c.ratio(total-counts[i],total))],c.call('STTBALL','ratio_work','P('+labels[i]+')',counts[i],total)+c.call('STTBALL','ratio_work','P(NOT)',total-counts[i],total),graph=('STGDATA','show', (list(zip(labels,counts)),'category','CATEGORY COUNTS',selected)))
+  c.results('CATEGORY PROBABILITY', [('P('+labels[i]+')',c.ratio(counts[i],total)), ('P(NOT)',c.ratio(total-counts[i],total))],c.call('STTBALL','ratio_work','P('+labels[i]+')',counts[i],total)+c.call('STTBALL','ratio_work','P(NOT)',total-counts[i],total),graph=('STGDATA','show', (list(zip(labels,counts)),'category','CATEGORY COUNTS',selected)))

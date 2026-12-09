@@ -8,7 +8,6 @@ def critical_session(kind,first=None,direct_df=False):
  return c.call('STCRTIN','critical_session',kind,first,direct_df)
 def estimate_work(critical,method,side):
  return c.call('STCIEST','estimate_work',critical,method,side)
-from STCIUI import _read_number,_read_confidence,_show_result,_result
 def _one_mean(stats=None,defer=False):
  source='2'if stats is not None else c.menu('ONE-MEAN INPUT',[('1','SUMMARY (x-bar,s,n)'),('2','RAW MEASUREMENTS')])
  if source=='0':
@@ -56,10 +55,4 @@ def menu():
  return c.call('STCIUI','menu')
 
 def choose():
- routes= (('STNOBS','normal_menu'),('STBEXTRA','wording_session'),('STSTUDY','prob'),('STSTUDY','data'),('STSTUDY','graphs'),('STSTUDY','study'),('STUNIF','uniform_menu'),('STTDIST','t_menu'),('STCLTMNU','clt_menu'),('STSIZE','_required_sample_size'),('STCIUI','menu'),('STZSCORE','solver_zscore'),('STCRTIN','critical_session'),('STCRTIN','critical_session'),('STHYP','choose'),('STREGHM','menu'))
- key=c.menu('STAT1',(('1','NORMAL DISTRIBUTION'),('2','BINOMIAL'),('3','PROBABILITY'),('4','DATA / STATS'),('5','GRAPHS / DATA SHAPE'),('6','STUDY / CONCEPTS'),('7','UNIFORM DISTRIBUTION'),('8','STUDENT t DISTRIBUTION'),('9','CLT / SAMPLING DISTRIBUTIONS'),('10','SAMPLE SIZE CALCULATOR'),('11','CONFIDENCE INTERVAL / MOE'),('12','Z-SCORE CALCULATOR'),('13','Z* CRITICAL VALUE'),('14','T* CRITICAL VALUE'),('15','HYPOTHESIS TESTING'),('16','LINEAR REGRESSION / CORRELATION')),page_size=6)
- if key=='0':
-  return
- module,func=routes[int(key)-1]
- args=('z'if key=='13'else't',)if key in ('13','14')else ()
- return (module,func,args)
+ return c.call('STAT1','choose')

@@ -20,7 +20,7 @@ def show(ts,df,alpha,p,cv,key):
  plt.pen('thin','solid')
  plt.color(0,0,0)
  plt.text_at(1,'CHI-SQUARE '+ ('REJECTION'if rejection else'p-VALUE'),'center')
- plt.text_at(2,'chi-square AXIS; df=%d'%df,'center')
+ plt.text_at(2,('chi-square AXIS; df=%d'if rejection else'UNDER H0: TS OR LARGER; df=%d')%df,'center')
  plt.color(210,45,45)
  plt.text_at(3,'CV=%.8g (RED MARK)'%cv,'center')
  plt.color(0,135,55)
@@ -47,7 +47,7 @@ def show(ts,df,alpha,p,cv,key):
  plt.line(px,54,px,124)
  plt.color(0,0,0)
  plt.text_at(10,'AXIS: 0 TO %.6g'%high,'center')
- plt.text_at(11,'alpha=%.7g'%alpha if rejection else'p-VALUE=%.7g'%p,'center')
+ plt.text_at(11,'alpha=%.7g'%alpha if rejection else'p-VALUE=%.7g CHANCE'%p,'center')
  plt.text_at(12,'LEFT = BACK  RIGHT = NEXT','center')
  return c.call('STGKEY','wait',plt)
 def chi(ts,df,alpha,p,cv):
@@ -62,5 +62,5 @@ def correlation(ts,df,alpha,p,critical):
  if key=='0':
   return'back'
  if ts is None:
-  return c.view('PERFECT CORRELATION', ['|t| IS INFINITE; p=0.','NO FINITE TEST-STATISTIC MARK.'])
+  return c.view('PERFECT CORRELATION', ['|t| IS INFINITE; p=0.','NO FINITE TEST-STATISTIC MARK.']+c.p_words(p,alpha,'!='))
  return c.call('STGRT','show',ts,df,alpha,p,critical,key)

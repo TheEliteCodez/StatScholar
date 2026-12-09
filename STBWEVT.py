@@ -10,7 +10,7 @@ def event_session(n,p,op,style,places,threshold,cache):
   lines= ('ANSWER',style,places,math_text)
   c.call('STBINFO','show_answer',n,p,event,answer,'BINOMIAL > '+WORDS[event[0]],lines,threshold,cache)
   lines=None
-  key=c.menu('BINOMIAL > SAME n,p',[('1','NEXT PART, SAME n,p'),('2','SHOW WHY'),('3','TRANSLATION / FORMULA'),('4','CHANGE n,p'),('5','ANSWER FORMAT'),('6','IS THIS EVENT UNUSUAL?'),('7','MEAN / SD / VAR / USUAL')])
+  key=c.menu('BINOMIAL > SAME n,p',[('1','NEXT PART, SAME n,p'),('2','WHY THIS METHOD'),('3','SHOW WORK'),('4','CHANGE n,p'),('5','ANSWER OPTIONS'),('6','IS THIS EVENT UNUSUAL?'),('7','MEAN / SD / VAR / USUAL')])
   if key=='0':
    return (n,p,style,places,threshold,True)
   if key=='1':
@@ -18,7 +18,7 @@ def event_session(n,p,op,style,places,threshold,cache):
   if key=='2':
    c.view('BINOMIAL > WHY',[why,'n='+str(n)+' p='+c.exact_text(p)])
   elif key=='3':
-   c.view('BINOMIAL > FORMULA',[words,math_text,command,'P(X=k)=C(n,k)*p^k*(1-p)^(n-k)','SUM OVER INCLUDED INTEGER k'])
+   c.view('BINOMIAL > SHOW WORK',[words,math_text,command,'P(X=k)=C(n,k)*p^k*(1-p)^(n-k)','SUM OVER INCLUDED INTEGER k'])
   elif key=='4':
    n,p=c.call('STBEXTRA','read_parameters')
    cache.clear()

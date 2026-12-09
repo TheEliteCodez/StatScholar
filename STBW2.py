@@ -65,7 +65,7 @@ def read_event(op):
  b=0
  if op=='[]':
   b=c.read_exact('UPPER: ')
-  key=c.menu('BINOMIAL > ENDPOINTS', [('1','BOTH INCLUDED [a,b]'), ('2','NEITHER (a,b)'), ('3','LOWER ONLY [a,b)'), ('4','UPPER ONLY (a,b]')])
+  key=c.menu('INCLUDE ENDPOINTS?', [('1','BOTH INCLUDED [a,b]'), ('2','NEITHER (a,b)'), ('3','LOWER ONLY [a,b)'), ('4','UPPER ONLY (a,b]')])
   if key=='0':
    return None
   op= {'1':'[]','2':'()','3':'[)','4':'(]'}[key]

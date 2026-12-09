@@ -1,8 +1,8 @@
 import STCORE as c
 from STCORE import to_ratio,rdiv,radd,rmul
-from STAFMT import Lines,Chain
-from STWNUM import num,sum_work
 def descriptive(stats,values=None,rows=None):
+ from STAFMT import Lines,Chain
+ from STWNUM import num,sum_work
  n=stats['n']
  mean=stats['MEAN']
  ss=rmul(stats['POPULATION VARIANCE'], (n,1))
@@ -31,7 +31,8 @@ def descriptive(stats,values=None,rows=None):
   return end
  return Chain(sum_work('n=SUM(f)',count,lambda i:str(pair(i)[1]),n),sum_work('SUM(x*f)',count,lambda i:'('+num(pair(i)[0])+'*'+str(pair(i)[1])+')',stats['SUM']), ['MEAN=%s/%d=%s'% (num(stats['SUM']),n,num(mean)),'WORK TABLE: x, f, d, f*d^2'],Lines(4*count,cell),sum_work('SS=SUM(f*(x-mean)^2)',count,lambda i:str(pair(i)[1])+'*('+num(pair(i)[0])+'-('+num(mean)+'))^2',ss),end)
 def summary_work(stats,values=None,rows=None,population=False):
- return Chain(['MEAN=SUM/n','VAR=SUM((x-MEAN)^2)/'+ ('n'if population else'(n-1)'),'QUARTILES: MEDIANS OF HALVES','ODD n: OMIT CENTER FROM HALVES','MODE: >2 MODES OR NO PEAK = DNE','IQR OUTLIERS AND 2-SD UNUSUAL ARE DIFFERENT'],descriptive(stats,values,rows))
+ from STGLINES import Chain
+ return Chain(['MEAN=SUM/n','VAR=SUM((x-MEAN)^2)/'+ ('n'if population else'(n-1)'),'QUARTILES: MEDIANS OF HALVES','ODD n: OMIT CENTER FROM HALVES','MODE: MOST FREQUENT VALUE(S); FLAT COUNTS = DNE','IQR OUTLIERS AND 2-SD UNUSUAL ARE DIFFERENT'],descriptive(stats,values,rows))
 SUMMARY_KEYS= ('n','SUM','MEAN','SAMPLE SD Sx','SAMPLE VARIANCE s^2','MIN','Q1','MEDIAN','Q3','MAX','MODE','RANGE','IQR','MIDRANGE')
 def prepare(stats,title='DATA > RAW > SUMMARY',population=False,values=None,rows=None):
  keys= ['n','MEAN','MEDIAN','POPULATION SD'if population else'SAMPLE SD Sx','MIN','Q1','Q3','MAX']

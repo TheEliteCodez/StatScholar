@@ -33,7 +33,7 @@ def boxplot_session():
   low=sub(five[1],STCORE.rmul(iqr,(3,2)))
   high=STCORE.radd(five[3],STCORE.rmul(iqr,(3,2)))
   out=STCORE.compare_exact(five[0],low)<0 or STCORE.compare_exact(five[-1],high)>0
-  graph= ('STGBOX','paint',(((tuple((STCORE.number(x)for x in five+ [five[0],five[-1]])),()),),))
+  graph= ('STGBOX','paint',(((tuple((STCORE.number(x)for x in five+ [five[0],five[-1]])),()),),False))
   if STCORE.ON_TI:
    STCORE.show_graph(graph)
   STCORE.results('GRAPH > BOX > SUMMARY',list(zip(('MIN','Q1','MEDIAN','Q3','MAX'),five))+ [('IQR',iqr),('LOWER FENCE',low),('UPPER FENCE',high)],['MODIFIED WHISKERS/OUTLIER LIST REQUIRE RAW DATA'if out else'WHISKERS TO MIN AND MAX'],drawing=[],graph=graph)
@@ -45,11 +45,11 @@ def raw_outliers():
  boxplot_data(read_raw('GRAPH > OUTLIERS'))
 def shape_guide():
  while True:
-  key=STCORE.menu('INTERPRET GRAPH SHAPE',[('1','NORMAL / SKEW GUIDANCE'),('2','HISTOGRAM DRAWING VALUES'),('3','BOXPLOT DRAWING VALUES')])
+  key=STCORE.menu('INTERPRET GRAPH SHAPE',[('1','NORMAL / SKEW GUIDANCE'),('2','DRAW HISTOGRAM'),('3','DRAW BOXPLOT')])
   if key=='0':
    return
   if key=='1':
-   STCORE.view('SHAPE / NORMALITY',['RIGHT SKEW: LONG RIGHT TAIL','LEFT SKEW: LONG LEFT TAIL','NORMAL-LIKE: SYMMETRIC BELL','CHECK GAPS AND OUTLIERS','MEAN / SD ALONE DO NOT SHOW NORMALITY','USE TI STAT PLOT FOR A DRAWN GRAPH'])
+   STCORE.view('SHAPE / NORMALITY',['RIGHT SKEW: LONG RIGHT TAIL','LEFT SKEW: LONG LEFT TAIL','NORMAL-LIKE: SYMMETRIC BELL','CHECK GAPS AND OUTLIERS','MEAN / SD ALONE DO NOT SHOW NORMALITY','BACK: CHOOSE HISTOGRAM OR BOX'])
   elif key=='2':
    STCORE.call('STHIST2','histogram_session')
   else:

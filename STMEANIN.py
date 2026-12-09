@@ -10,12 +10,14 @@ def mean_data(label):
 import math
 def read_raw(label):
  c.heading(label)
- raw=input('NUMBER OF VALUES (2..100) OR L1: ').strip().upper()
+ raw=input('NUMBER OF VALUES (2..100; 0=LIST): ').strip().upper()
+ if raw=='0':
+  raw='L'+input('LIST NUMBER (1..6): ').strip()
  values=None
  if raw in ('L1','L2','L3','L4','L5','L6'):
   from ti_system import recall_list
   values=recall_list(raw[1])
-  n=len(values)if values is not None else 0
+  n=len(values or ())
  else:
   n=int(raw)
  if not 2<=n<=100:

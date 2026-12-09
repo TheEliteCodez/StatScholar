@@ -1,6 +1,6 @@
 import STCORE
 def sub(a,b):
- return STCORE.call('STDATA2','sub',a,b)
+ return STCORE.radd(a,(-b[0],b[1]))
 def grouped_rows(rows,start,width,count,closed_last=False):
  if STCORE.compare_exact(width,0)<=0:
   raise ValueError('WIDTH MUST BE POSITIVE')

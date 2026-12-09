@@ -143,13 +143,13 @@ class Walker:
             raise AssertionError(('Input did not progress',prompt))
         p=prompt.upper()
         if p=='CORRELATION R (NOT R^2): ':return '.65'
-        if 'PARAMETERS ESTIMATED' in p: return '0'
-        if 'NUMBER OF PAIRS' in p: return '100' if self.large else '5'
+        if 'PARAMETERS ESTIMATED' in p or 'PARAMETERS FITTED' in p: return '0'
+        if 'NUMBER OF PAIRS' in p: return '100' if self.large else '30'
         if p.startswith('X LIST NUMBER'): return '1'
         if p.startswith('Y LIST NUMBER'): return '2'
-        if p.startswith('OBSERVED COUNT '): return '20'
+        if p.startswith(('OBSERVED COUNT ','SURVEY COUNT ')): return '20'
         if p.startswith('EXPECTED COUNT '): return '20'
-        if p.startswith('PROBABILITY ') and p.endswith(': '): return '1/60' if self.large else '.5'
+        if p.startswith(('PROBABILITY ','MODEL PROPORTION / % ')) and p.endswith(': '): return '1/60' if self.large else '.5'
         if p.startswith('X') and p[1:-2].isdigit(): return p[1:-2]
         if p.startswith('Y') and p[1:-2].isdigit(): return str(2*int(p[1:-2])+int(p[1:-2])%2)
         if p == '> ': return 'N'  # Definition pages: visit every page.
@@ -181,7 +181,7 @@ class Walker:
         if 'ROW COUNT' in p or 'COLUMN COUNT' in p: return '10' if self.large else '2'
         if 'NUMBER OF ROWS' in p or 'NUMBER OF OUTCOMES' in p: return '25' if self.large else '2'
         if 'NUMBER OF CATEGORIES' in p: return '60' if self.large else '2'
-        if 'NUMBER OF VALUES' in p: return '100' if self.large else '5'
+        if 'NUMBER OF VALUES' in p: return '100' if self.large else '30'
         if 'FIRST LOWER' in p: return '0'
         if 'CLASS WIDTH' in p: return '2'
         if 'MEASURE UNIT' in p: return '1'
@@ -256,7 +256,7 @@ if __name__=='__main__':
     # OS-list transfer is simulated; all calculator arithmetic stays real.
     import types
     ti=types.ModuleType('ti_system')
-    ti.recall_list=lambda number:[1,2,3,4,5] if number=='1' else [3,5,8,9,12]
+    ti.recall_list=lambda number:list(range(1,31)) if number=='1' else [2*x+x%3 for x in range(1,31)]
     sys.modules['ti_system']=ti
     walker=Walker()
     walker.queue += [['15','9',mode,parameter] for mode in ('1','2') for parameter in ('1','2','3','4')]
@@ -286,7 +286,7 @@ if __name__=='__main__':
     result['uncovered']={name:sorted(set(menu['options'])-set(menu['passed']))
                          for name,menu in result['menus'].items()
                          if set(menu['options'])-set(menu['passed'])}
-    result['scope']+=' ti_system.recall_list uses a five-value desktop fixture, not a physical calculator.'
+    result['scope']+=' Raw lists use at least30 observations; ti_system.recall_list is simulated, not a physical calculator.'
     from menu_report import render
     render(result)
     destination=ROOT/'MENU_AUDIT.json'

@@ -1,6 +1,5 @@
 import STCORE as c
 from STCORE import to_ratio,rdiv,compare_exact,radd,rmul,rsum,exact_sorted
-exact_text=c.exact_text
 def sub(a,b):
  return radd(a, (-b[0],b[1]))
 
@@ -38,11 +37,14 @@ def prepare(rows):
   return at(m)if length%2 else rdiv(radd(at(m-1),at(m)), (2,1))
  total=rsum((rmul(x, (counts[x],1))for x in ordered))
  mean=rdiv(total, (n,1))
- ss=rsum((rmul(rmul(sub(x,mean),sub(x,mean)), (counts[x],1))for x in ordered))
+ def squared_deviation(x):
+  delta=sub(x,mean)
+  return rmul(rmul(delta,delta),(counts[x],1))
+ ss=rsum((squared_deviation(x)for x in ordered))
  var=rdiv(ss, (n-1,1))if n>1 else'DNE'
  pop=rdiv(ss, (n,1))
  q1,med,q3= (middle(0,n//2),middle(0,n),middle((n+1)//2,n))
  peak=max(counts.values())
  modes= [x for x in ordered if counts[x]==peak]
- mode='DNE'if peak==1 or len(modes)>2 or (len(modes)==len(ordered)and len(ordered)>1)else','.join((exact_text(x)for x in modes))
+ mode='DNE'if peak==1 or (len(modes)==len(ordered)and len(ordered)>1)else c.call('STEFMT','exact_list',modes)
  return (ordered,n,total,mean,var,pop,q1,med,q3,mode)

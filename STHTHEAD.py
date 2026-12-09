@@ -7,7 +7,6 @@ def height(score,degrees):
 def prepare(setup,result,probability,critical,region,extent):
  ts=result['ts']
  df=result['df']
- alt=setup['alternative']
  at=lambda x:8+303* (x+extent)/ (2*extent)
  rows= []
  for score in critical:
@@ -29,9 +28,9 @@ def heading(setup,result,probability,critical,region):
  tail= {'<':'LEFT','>':'RIGHT','!=':'TWO-TAILED'}[alt]
  plt.text_at(2,tail+ (' REJECTION REGION'if region!='p'else' p-VALUE REGION'),'center')
  if region=='p':
-  plt.text_at(10,'SHADE '+ ('LEFT OF TS'if alt=='<'else'RIGHT OF TS'if alt=='>'else'BEYOND +/-abs(TS)'),'center')
+  plt.text_at(10,'IF H0 TRUE: '+ ('TS OR SMALLER'if alt=='<'else'TS OR LARGER'if alt=='>'else'|TS| OR FARTHER'),'center')
   plt.color(*BLUE)
-  plt.text_at(11,'p-VALUE=%.6g'%probability,'center')
+  plt.text_at(11,'p-VALUE=%.6g CHANCE'%probability,'center')
  else:
   comparison='TS'if alt!='!='else'|TS|'
   a,b= (abs(ts),critical[-1])if alt=='!='else (ts,critical[0])

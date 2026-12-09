@@ -24,10 +24,12 @@ class TableWorksheet(unittest.TestCase):
             lines=q.answer(CELLS,a,b,kind,('D',3))
             first=list(c.wrapped_lines(lines))[:8]
             self.assertEqual(first[0],value)
-            for text in (fraction,sub,'n=236; H=53'):
+            for text in (fraction,):
                 self.assertTrue(any(text in row for row in first),(text,first))
-            self.assertIn('H=High (H)',first)
-            if b:self.assertIn(b[2][-2]+'='+b[2],first)
+            self.assertIn('TARGET: High (H)',first)
+            self.assertIn(sub,lines)
+            self.assertTrue(any('n=236; H=53' in row for row in lines))
+            if kind=='4':self.assertIn('GIVEN GROUP: '+b[2],first)
         lines=q.answer(CELLS,H,W,'4',('D',3))
         self.assertIn('GIVEN GROUP: Walkers (W). USE ITS COUNT AS THE DENOMINATOR.',lines)
 
@@ -76,7 +78,7 @@ c.view=view
 answers=['3','8','2','3','W','N','L','M','H','35','62','20','21','65','33',
  '1','1','5','2','5','1','4','5','1','4','5','2','0',
  '2','WALKING STATUS','BLOOD PRESSURE LEVEL','1','.05',
- '1','1','5','0','3','4','2','3','1','1','5','0','0','0','0']
+ '6','0','1','1','5','0','3','4','2','3','1','1','5','0','0','0','0']
 for repeat in range(2):
  pending=iter(answers)
  def read(prompt=''):
@@ -92,7 +94,7 @@ assert len(chi)==2
 for rows,first in chi:
  text=' '.join(first)
  for token in ('6.7430805','0.034336709','df=2; alpha=0.05','REJECT H0','n=236','MIN E=26.2754','EXPECTED >=5: PASS'):assert token in text,(token,first)
-final=[rows for title,rows,first in pages if title=='CHI-SQUARE FINAL CONCLUSION']
+final=[rows for title,rows,first in pages if title=='CHI-SQUARE: CONCLUSION']
 assert len(final)==2 and all('WALKING STATUS AND BLOOD PRESSURE LEVEL ARE ASSOCIATED' in ' '.join(rows) for rows in final)
 assert prompts.count('ROW COUNT (NO TOTAL): ')==2
 assert prompts.count('W / H: ')==2

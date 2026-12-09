@@ -1,25 +1,21 @@
-import STCORE as c
 def inference(ts,alpha,alternative,degrees=None):
  if not 0<alpha<1 or alternative not in ('<','>','!='):
   raise ValueError('CHECK alpha AND ALTERNATIVE')
  if degrees is None:
-  left=c.call('STCLTM','normal_cdf',ts)
-  right=c.call('STCLTM','normal_sf',ts)
-  quantile=lambda area:c.call('STZINV','standard_normal_quantile',area)
+  from STCLTM import normal_sf
+  from STZINV import standard_normal_quantile as quantile
+  tail=normal_sf(abs(ts))
  else:
-  left=c.call('STTCRIT','t_cdf',ts,degrees)
-  right=c.call('STTCRIT','t_sf',ts,degrees)
-  quantile=lambda area:c.call('STTCRIT','t_quantile',area,degrees)
+  from STTCRIT import t_sf,t_quantile
+  tail=t_sf(abs(ts),degrees)
+  quantile=lambda area:t_quantile(area,degrees)
  if ts==0:
-  left=right=0.5
- if alternative=='<':
-  probability=left
-  critical= (quantile(alpha),)
- elif alternative=='>':
-  probability=right
-  critical= (quantile(1-alpha),)
- else:
-  probability=min(1,2*min(left,right))
+  tail=0.5
+ if alternative=='!=':
+  probability=min(1,2*tail)
   positive=quantile(1-alpha/2)
   critical= (-positive,positive)
+ else:
+  probability=tail if (ts<0)==(alternative=='<')else 1-tail
+  critical=(quantile(alpha if alternative=='<'else 1-alpha),)
  return (probability,critical,probability<=alpha)

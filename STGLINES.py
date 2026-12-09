@@ -5,6 +5,9 @@ class GraphLines:
   self.parts=parts
  def __len__(self):
   return sum((len(x)for x in self.lines))if self.parts else len(self.lines)
+ @property
+ def work(self):
+  return getattr(self.lines,'work',None)
  def __getitem__(self,index):
   if isinstance(index,slice):
    return list(self)[index]

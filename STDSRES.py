@@ -1,7 +1,7 @@
 import math
 import STCORE as c
 from STCORE import rdiv,compare_exact,radd,rmul
-exact_text=c.exact_text
+from STEFMT import exact_text
 def sub(a,b):
  return radd(a, (-b[0],b[1]))
 def finish(ordered,n,total,mean,var,pop,q1,med,q3,mode):

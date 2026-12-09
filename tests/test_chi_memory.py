@@ -52,8 +52,8 @@ def guarded(name,*args,**kwargs):
     if name in ('STGCURV','STGPEN','STTBALL'):raise AssertionError('Large helper imported by chi-square: '+name)
     if name=='STGCHI':
         gc.collect()
-        assert not any(n in sys.modules for n in stages),c.topic_modules()
-        assert all(r() is None for r in refs),'Stage module or its functions retained'
+        assert not any(n in sys.modules and n not in c._pinned for n in stages),c.topic_modules()
+        assert all(r() is None or getattr(r(),'__module__',getattr(r(),'__name__','')) in c._pinned for r in refs),'Uncached stage retained'
         graphs.append(True)
     module=original(name,*args,**kwargs)
     if name in stages:
@@ -71,7 +71,7 @@ c.ON_TI=True;c.KEY_STYLE='scan'
 events=itertools.cycle((0,105,0));keys.get_key=lambda mode:next(events)
 viewer=c.view;reopened=set();pages=[]
 def key():
-    if current[0] in ('CHI GOF ANSWER','CHI INDEPENDENCE ANSWER','CHI-SQUARE TEST') and current[0] not in reopened:
+    if current[0] in ('CHI GOF ANSWER','CHI INDEPENDENCE ANSWER','CHI-SQUARE: SHOW WORK') and current[0] not in reopened:
         reopened.add(current[0]);return '6'
     return 'right'
 def view(title,lines):
@@ -88,15 +88,18 @@ with contextlib.redirect_stdout(io.StringIO()):
     for repeat in range(2):
         for answers in cases:
             reopened.clear()
-            pending=iter(answers+['2','1','0','0'])
+            pending=iter((answers[:-1]if answers[1]=='5'else answers)+['1','7','1','4','5','6','0','0','1','0','0'])
             builtins.input=lambda prompt='':next(pending)
             STAT1.main()
             assert not list(pending)
             assert not c.topic_modules(),c.topic_modules()
+            assert not c._pinned
+            gc.collect()
+            assert all(r() is None for r in refs),'Cached UI retained after exit'
 assert len(graphs)==48,len(graphs)
 assert len(frames)==48,len(frames)
 assert 'TI-84 CHI-SQUARE STEPS' not in pages,pages
-assert pages.count('CHI-SQUARE TEST')==12,pages
+assert pages.count('CHI-SQUARE: SHOW WORK')==12,pages
 print('CHI_MEMORY_PASS')
 '''
         run=subprocess.run([sys.executable,'-B','-c',code],cwd=ROOT,capture_output=True,text=True,timeout=60)

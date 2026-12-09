@@ -51,7 +51,7 @@ class Expansion(unittest.TestCase):
         self.assertEqual(a['MODE'],'DNE')
         self.assertEqual(d.quartiles(raw([1,2,3,4,5])),((3,2),(3,1),(9,2)))
         self.assertEqual(d.descriptive(raw([1,1,2,2,3]))['MODE'],'1,2')
-        self.assertEqual(d.descriptive(raw([1,1,2,2,3,3,4]))['MODE'],'DNE')
+        self.assertEqual(d.descriptive(raw([1,1,2,2,3,3,4]))['MODE'],'1,2,3')
         self.assertEqual(d.descriptive(raw([2,2,2]))['SAMPLE SD Sx'],0)
         self.assertEqual(d.descriptive(raw([2]))['SAMPLE VARIANCE s^2'],'DNE')
 

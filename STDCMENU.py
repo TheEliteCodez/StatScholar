@@ -8,7 +8,7 @@ def dice_session(word=None):
   STCORE.call('STMDICE2','solver_multi_dice',n)
   return
  while True:
-  key=pending or STCORE.menu('TWO DICE > QUESTION',[('1','ONE EVENT / SUM / FIRST'),('2','A AND B / BOTH'),('3','A OR B'),('4','SAMPLE SPACE'),('5','FACE COUNTS / MORE EVENTS'),('6','CHANGE DICE COUNT'),('7','SUM DISTRIBUTION / TABLE / STATS'),('8','FACE COUNT TABLE / STATS')])
+  key=pending or STCORE.menu('TWO DICE > QUESTION',[('1','SUM / DIE / DOUBLES EVENT'),('2','A AND B / BOTH'),('3','A OR B'),('4','SAMPLE SPACE'),('5','COUNT A FACE / OTHER EVENTS'),('6','CHANGE DICE COUNT'),('7','SUM TABLE / STATS'),('8','FACE COUNT TABLE / STATS')])
   pending=None
   if key=='0':
    return

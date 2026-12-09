@@ -53,6 +53,12 @@ def read_number(prompt):
    return _real(input(prompt).strip())
   except (ValueError,ZeroDivisionError):
    print('USE NUMBER, A/B OR %')
+def p_words(p,alpha,tail=None):
+ extreme={'<':'THIS SMALL OR SMALLER','>':'THIS LARGE OR LARGER','!=':'THIS FAR FROM ZERO OR FARTHER'}.get(tail,'AS EXTREME AS OBSERVED OR MORE EXTREME IN THE TESTED TAIL(S)')
+ reject=p<=alpha
+ return ['IF H0 WERE TRUE, THE CHANCE OF A TEST STATISTIC '+extreme+' IS %.6g%%.'%(100*p),
+  'p %s alpha=%.6g: %sSTATISTICALLY SIGNIFICANT; %s H0.'%('<='if reject else'>',alpha,''if reject else'NOT ','REJECT'if reject else'FAIL TO REJECT')]
+
 def read_int(prompt):
  while True:
   try:
@@ -86,10 +92,12 @@ def wait_key():
    key=normalize_key(raw)
    if raw in ((148,248,175)if KEY_STYLE=='ce'else (84,))or raw=='6':
     return'6'
+   if raw in ((147,247,174)if KEY_STYLE=='ce'else (83,))or raw=='5':
+    return'5'
    if key in ('up','down','left','right','enter','esc','u','d','b'):
     return key
  key=input('ENTER NEXT, - PREV, 0 BACK: ').strip().lower()
- return {'':'right','-':'left','0':'esc'}.get(key,normalize_key(key))
+ return {'':'right','-':'left','0':'esc','5':'5','6':'6'}.get(key,normalize_key(key))
 def read_choice():
  if not HAS_KEYS:
   key=input('> ').strip().upper()
@@ -154,13 +162,17 @@ def summary(items):
  return lines
 def view(title,lines,graph=None):
  graph=graph or getattr(lines,'graph',None)
+ work=getattr(lines,'work',None)
  top=0
  while True:
-  action=call('STVDISP','view',title,lines,bool(graph),top)
+  action=call('STVDISP','view',title,lines,bool(graph),top,bool(work))
   if not isinstance(action,tuple):
    return action
   top=action[1]
-  show_graph(graph)
+  if action[0]=='work':
+   view('SHOW WORK',call(work[1],work[2],*work[3])if isinstance(work,tuple)and len(work)==4 and work[0]=='LAZY'else work)
+  else:
+   show_graph(graph)
 def graph_lines(lines,graph):
  return call('STGLINES','attach',lines,*graph)if graph else lines
 def show_graph(graph):
@@ -244,9 +256,10 @@ import gc
 def topic_modules():
  return tuple((n for n in sys.modules if n.startswith('ST')and n not in ('STAT1','STCORE')))
 _call_depth=0
+_pinned=()
 def release_topics(keep=()):
  for name in topic_modules():
-  if name not in keep and name in sys.modules:
+  if name not in keep and name not in _pinned:
    del sys.modules[name]
  gc.collect()
 def call(module_name,function_name,*args):

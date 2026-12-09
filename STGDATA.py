@@ -21,7 +21,7 @@ def show(rows,kind='histogram',title='DATA PLOT',selected=None):
  for start in range(0,n,12 if categories else n):
   end=min(n,start+ (12 if categories else n))
   low,high= (start-0.5,end-0.5)if categories else (xmin,xmax)
-  plt=frame(title,'CATEGORY INDEX'if categories else'VALUE / CLASS','COUNT; ROWS %d-%d/%d'% (start+1,end,n))
+  plt=frame(title,'CATEGORY INDEX'if categories else'CLASS BOUNDARIES'if kind=='classes'else'VALUE / CLASS','COUNT; ROWS %d-%d/%d'% (start+1,end,n))
   if plt is None:
    return False
   line(plt,26,160,306,160)
@@ -44,8 +44,14 @@ def show(rows,kind='histogram',title='DATA PLOT',selected=None):
     line(plt,a,160,a,y)
     line(plt,a,y,b,y)
     line(plt,b,y,b,160)
-   if categories or i in (start,end-1):
+   if categories or kind!='classes'and i in (start,end-1):
     ink(plt,str(i+1)if categories else'%.4g'%x,at(x)-6,167,BLACK)
+  if kind=='classes':
+   edges=[number(r[0])for r in rows]+[number(rows[-1][1])]
+   shown=edges if len(edges)<=7 else[edges[0],edges[-1]]
+   for i,x in enumerate(shown):
+    text='%.4g'%x
+    ink(plt,text,max(1,min(319-6*len(text),at(x)-3*len(text))),167+i%2*9,BLACK)
   action=wait(plt)
   if action=='back':
    return action

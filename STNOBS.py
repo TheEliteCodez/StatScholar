@@ -3,7 +3,11 @@ import STCORE as c
 def observation_report(x,mean,sd,variance=None,inclusive=False):
  variance=c.rmul(sd,sd)if variance is None else variance
  position=usual_classification(x,mean,variance,inclusive)
- c.results('VALUE / Z / USUAL',[('x',x),('z',z_value(x,mean,sd)),('MIN USUAL',x_value( (-2,1),mean,sd)),('MAX USUAL',x_value( (2,1),mean,sd)),('UNUSUAL','NO'if position=='NOT UNUSUAL'else'YES'),('CLASSIFICATION',position)],['z=(x-MEAN)/SD','BOUNDARIES UNUSUAL'if inclusive else'BOUNDARIES USUAL','NORMAL MENU 7 CHANGES < / <='],drawing=position_lines(mean,sd,x))
+ low,high=x_value((-2,1),mean,sd),x_value((2,1),mean,sd)
+ work=usual_work(mean,sd,low,high)+['z=(x-MEAN)/SD','z=(%s-%s)/%s=%s'%(c.exact_text(x),c.exact_text(mean),c.exact_text(sd),c.exact_text(z_value(x,mean,sd))if sd[0]else'DNE (SD=0)'),'BOUNDARIES UNUSUAL'if inclusive else'BOUNDARIES USUAL']
+ if position in('UNUSUALLY LOW','UNUSUALLY HIGH'):
+  work+=['%s%s%s: %s'%(c.exact_text(x),('<='if inclusive else'<')if position=='UNUSUALLY LOW'else('>='if inclusive else'>'),c.exact_text(low if position=='UNUSUALLY LOW'else high),position)]
+ c.results('VALUE / Z / USUAL',[('x',x),('z',z_value(x,mean,sd)),('MIN USUAL',low),('MAX USUAL',high),('UNUSUAL','NO'if position=='NOT UNUSUAL'else'YES'),('CLASSIFICATION',position)],work,graph=('STGAXIS','paint_position',(c.number(mean),c.number(sd),c.number(x))))
 
 def usual_session(mean,sd):
  inclusive=boundary_rule()
@@ -16,13 +20,17 @@ def usual_range(mean,sd,inclusive,variance=None,rule_selected=False):
  high=c.radd(mean,twice_sd)
  rule='x<=MIN OR x>=MAX' if inclusive else 'x<MIN OR x>MAX'
  note='RULE SELECTED ABOVE' if rule_selected else 'CHANGE RULE: NORMAL MENU 7'
- c.results('GRAPH > USUAL RANGE',[('MIN USUAL',low),('MAX USUAL',high),('UNUSUAL RULE',rule)],['MEAN +/- 2 SD',note])
+ c.results('GRAPH > USUAL RANGE',[('MIN USUAL',low),('MAX USUAL',high),('UNUSUAL RULE',rule)],usual_work(mean,sd,low,high)+[note])
  raw=input('CHECK NUMBER (ENTER=SKIP): ').strip()
  if raw:
   observation_report(c.as_ratio(raw),mean,sd,variance,inclusive)
 
 def sub(a,b):
  return c.radd(a,(-b[0],b[1]))
+
+def usual_work(mean,sd,low,high):
+ m,s=c.exact_text(mean),c.exact_text(sd)
+ return ['MEAN +/- 2 SD','LOW=%s-2*(%s)=%s'%(m,s,c.exact_text(low)),'HIGH=%s+2*(%s)=%s'%(m,s,c.exact_text(high))]
 def z_value(x,mean,sd):
  return c.rdiv(sub(x,mean),sd)if sd[0]else'DNE (SD=0)'
 def x_value(z,mean,sd):

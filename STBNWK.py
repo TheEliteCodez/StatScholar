@@ -21,11 +21,12 @@ def work(n,p,event,answer=None):
  if answer is None:
   answer=c.call('STBHELP','binomial_exact_event',n,p,event)
  command=translation(n,p,event)[2]
+ p_text,q_text=num(p),num(q)
  def row(i):
   if i==0:
    return'P(X=k)=C(n,k)*p^k*q^(n-k)'
   if i==1:
-   return'n=%d; p=%s; q=1-%s=%s'% (n,num(p),num(p),num(q))
+   return'n=%d; p=%s; q=1-%s=%s'% (n,p_text,p_text,q_text)
   if i==2:
    return'P=1-('if complement else'P=('
   if i==count+3:
@@ -33,5 +34,5 @@ def work(n,p,event,answer=None):
   if i==count+4:
    return command
   k=low+i-3
-  return ('+ 'if i>3 else'')+'C(%d,%d)*(%s)^%d*(%s)^%d'% (n,k,num(p),k,num(q),n-k)
+  return ('+ 'if i>3 else'')+'C(%d,%d)*(%s)^%d*(%s)^%d'% (n,k,p_text,k,q_text,n-k)
  return Lines(count+5,row)

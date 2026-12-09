@@ -1,13 +1,13 @@
 import STCORE
 
 def question(kind):
- return STCORE.menu('CARDS: QUESTION'if kind=='cards'else'EXPERIMENT > NEXT', [('1','CHOOSE EVENT'), ('2','A AND B'), ('3','A OR B'), ('4','NOT / COMPLEMENT'), ('5','SAMPLE SPACE'), ('6','TYPE EVENT EXPRESSION'), ('7','CHANGE EXPERIMENT DATA'), ('8','COUNT IN REPEATED DRAWS')]+([('9','HAND: MULTIPLE COUNT CONDITIONS'),('10','ORDERED DRAWS / SEQUENCE')]if kind=='cards'else[]))
+ return STCORE.menu('CARDS: QUESTION'if kind=='cards'else'EXPERIMENT > NEXT', [('1','ONE CARD: CHOOSE EVENT'if kind=='cards'else'CHOOSE EVENT'), ('2','ONE CARD: A AND B'if kind=='cards'else'A AND B'), ('3','ONE CARD: A OR B'if kind=='cards'else'A OR B'), ('4','ONE CARD: NOT A'if kind=='cards'else'NOT / COMPLEMENT'), ('5','SAMPLE SPACE'), ('6','TYPE EVENT EXPRESSION'), ('7','CHANGE EXPERIMENT DATA'), ('8','SEVERAL DRAWS: ONE TARGET')]+([('9','HAND: SUIT / RANK COUNTS'),('10','DRAW 1 / DRAW 2 / SEQUENCE')]if kind=='cards'else[]))
 def experiment_session(kind,word=None):
  STCORE.call('STEXPER1','experiment_session',kind,word)
 def experiment_indices(outcomes,kind,query):
  return STCORE.call('STEXPER1','experiment_indices',outcomes,kind,query)
 def guided_event(kind,word=None):
- key=STCORE.menu('DESCRIBE EVENT', [('1','NUMBER / RANK'), ('2','ODD'), ('3','EVEN'), ('4','SUIT / COLOR / COIN SIDE')]+([('5','FACE CARDS: JACK / QUEEN / KING'),('6','ANY CARD'),('7','NUMBER CARDS: 2 THROUGH 10')]if kind=='cards'else[]))
+ key=STCORE.menu('DESCRIBE EVENT', [('1','NUMBER / RANK'), ('2','ODD'), ('3','EVEN'), ('4','SUIT / COLOR'if kind=='cards'else'COIN SIDE'if kind=='coin'else'OUTCOME GROUP')]+([('5','FACE CARDS: J / Q / K'),('6','ANY CARD'),('7','NUMBER CARDS: 2 THROUGH 10')]if kind=='cards'else[]))
  if key=='0':
   return None
  if key in ('5','6','7'):

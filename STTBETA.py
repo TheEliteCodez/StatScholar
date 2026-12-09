@@ -41,12 +41,14 @@ def _beta_fraction(a,b,x):
   if abs(delta-1)<1e-12:
    break
  return result
-def _regularized_beta(x,a,b):
+def _regularized_beta(x,a,b,nb=None):
  if x<=0:
   return 0.0
  if x>=1:
   return 1.0
- factor=math.exp(_log_gamma(a+b)-_log_gamma(a)-_log_gamma(b)+a*math.log(x)+b*math.log(1-x))
+ if nb is None:
+  nb=_log_gamma(a+b)-_log_gamma(a)-_log_gamma(b)
+ factor=math.exp(nb+a*math.log(x)+b*math.log(1-x))
  if x< (a+1)/ (a+b+2):
   return factor*_beta_fraction(a,b,x)/a
  return 1-factor*_beta_fraction(b,a,1-x)/b

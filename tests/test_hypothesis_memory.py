@@ -17,7 +17,8 @@ def guarded(name,*args,**kwargs):
     return original(name,*args,**kwargs)
 builtins.__import__=guarded
 data=['15','3','scores','1','2','65','.05','1','68.84','7.424314','10','','1']
-for name in ('STHYP','STHYFLOW','STHYSH','STHYREQ','STHYTS','STHYSH','STHYPVAL','STPAIRUI'):
+# The initial hypothesis menu is resident in STAT1, with no STHYP import.
+for name in ('STHYFLOW','STHYSH','STHYREQ','STHYTS','STHYSH','STHYPVAL','STPAIRUI'):
     target[0]=name;pending=iter(data);builtins.input=lambda prompt='':next(pending)
     try:
         with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
@@ -27,7 +28,7 @@ for name in ('STHYP','STHYFLOW','STHYSH','STHYREQ','STHYTS','STHYSH','STHYPVAL',
     target[0]='';pending=iter(['1','0','0']);builtins.input=lambda prompt='':next(pending)
     with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
     assert not list(pending) and not c.topic_modules()
-assert len(hits)==8,hits
+assert len(hits)==7,hits
 '''
         self.run_fresh(code)
 
@@ -69,7 +70,7 @@ def guarded(name,*args,**kwargs):
  if name in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYSH','STHYPVAL'):
   assert 'STTCRIT' not in sys.modules,'t module retained when loading result pages'
   assert 'STHYME' not in sys.modules,'Mean input/calculation module retained during results'
-  assert not any(n in sys.modules for n in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYSH','STHYPVAL')),'Text renderers resident together'
+  assert not any(n in sys.modules and n not in c._pinned for n in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYPVAL')),'Unexpected renderer retained'
   assert 'STHYINF' not in sys.modules,'Inference code resident during text display'
   assert 'math' in loaded,loaded
   loaded.append('results')
@@ -86,12 +87,12 @@ for repeat in range(2):
   STAT1.main()
   assert not list(pending),answers
   assert not c.topic_modules(),c.topic_modules()
-assert loaded.count('results')==60,loaded
+assert loaded.count('results')==30,loaded
 assert any(title=='HT 9: FINAL CONCLUSION' for title,lines in pages)
 assert any('FAIL TO REJECT H0' in lines for title,lines in pages)
 """)
 
-    def test_real_viewer_releases_text_renderer_before_loading_graph(self):
+    def test_graph_retains_only_scoped_navigation_and_releases_it_on_exit(self):
         self.run_fresh("""
 import builtins,sys,types,weakref,gc
 import STAT1,STCORE as c
@@ -99,11 +100,9 @@ original=builtins.__import__;refs=[];graphs=[]
 def guarded(name,*args,**kwargs):
  if name=='STHTPLOT':
   gc.collect()
-  assert not any(n in sys.modules for n in ('STHYSH','STHYREQ','STHYTS','STHYRES','STHYP')),'Text/menu code still loaded at graph import'
-  assert 'STPAIRUI' not in sys.modules,'Conclusion renderer still loaded at graph import'
+  assert not any(n in sys.modules and n not in c._pinned for n in ('STHYSH','STHYREQ','STHYTS','STHYRES','STHYP','STPAIRUI','STVDISP')),'Unscoped UI retained'
   assert 'STHYME' not in sys.modules and 'STHYPR' not in sys.modules,'Calculation module retained at graph import'
-  assert 'STVDISP' not in sys.modules,'Text viewer still loaded at graph import'
-  assert all(ref() is None for ref in refs),'Text renderer still retained in memory'
+  assert set(c._pinned)=={'STHYFLOW','STVDISP','STVMENU','STHYREQ','STHYTS','STHYPVAL','STPAIRUI','STHYSH'}
   graphs.append(True)
  module=original(name,*args,**kwargs)
  if name in ('STHYSH','STHYREQ','STHYTS','STPAIRUI','STHYSH','STHYPVAL'):refs.append(weakref.ref(module))
@@ -125,6 +124,9 @@ for close in (45,105):
   STAT1.main()
   assert not list(answers) and not list(events)
   assert not c.topic_modules(),c.topic_modules()
+  assert not c._pinned
+  gc.collect()
+  assert all(ref() is None for ref in refs),'Navigation code retained after exit'
 # Enter renders two separate stages; Back renders one, for each test type.
 assert len(graphs)==6,graphs
 """)

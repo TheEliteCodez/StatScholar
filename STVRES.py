@@ -8,17 +8,18 @@ def results(title,answers,steps=None,default_places=4,drawing=(),graph=None):
   lines=c.call('STAFMT','answer_rows',answers,style,places)
   lines=c.summary(lines)
   lazy=isinstance(steps,tuple)and len(steps)==4 and (steps[0]=='LAZY')
-  content=Chain(lines, ('WORK: CHOOSE SHOW WORK',)if lazy else ('WORK / FORMULA',)if steps else (), ()if lazy else _steps(steps),drawing)
+  content=Chain(lines, ('WORK: CHOOSE SHOW WORK',)if lazy else ('SHOW WORK',)if steps else (), ()if lazy else _steps(steps),drawing)
+  content.work=steps
   action=c.view(title,c.graph_lines(content,graph))if graph else c.view(title,content)
   content=None
   lines=None
   if action in ('back','exit'):
    return
-  key=c.menu('ANSWER FORMAT', [('1','DONE / NEXT PART'), ('2','DECIMAL PLACES'), ('3','REDUCED FRACTIONS'), ('4','PERCENT PLACES'), ('5','SHOW WORK'), ('6','SIGNIFICANT DIGITS')])
+  key=c.menu('ANSWER OPTIONS', [('1','DONE / NEXT PART'), ('2','DECIMAL PLACES'), ('3','REDUCED FRACTIONS'), ('4','PERCENT PLACES'), ('5','SHOW WORK'), ('6','SIGNIFICANT DIGITS')])
   if key in ('0','1'):
    return
   if key=='5':
-   c.view('WORK / FORMULA',_steps(steps)if steps else ['NO ADDITIONAL METHOD'])
+   c.view('SHOW WORK',_steps(steps)if steps else ['NO ADDITIONAL METHOD'])
    continue
   if key=='3':
    style='F'

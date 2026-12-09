@@ -20,7 +20,7 @@ class ExamAnswers(unittest.TestCase):
         title,rows=answers.summary(r,.05)
         self.assertEqual(title,'REGRESSION: ANSWERS')
         self.assertLessEqual(len(rows),8)
-        self.assertTrue(any('SIGNIFICANT LINEAR CORRELATION: YES'in s for s in rows))
+        self.assertTrue(any('LINEAR CORRELATION: YES'in s for s in rows))
         self.assertIn('r=-1',rows)
         self.assertIn('r* (CRITICAL r)=0.95',rows)
         self.assertIn('|r|=1 >= r*=0.95',rows)
@@ -64,9 +64,9 @@ with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
 assert not list(pending)
 assert not c.topic_modules()and not c._call_depth
 summaries=[rows for title,rows in pages if title=='REGRESSION: ANSWERS']
-assert len(summaries)==3 and [rows[0]for rows in summaries]==['n=9','n=7','n=9']
-assert 'SIGNIFICANT LINEAR CORRELATION: NO'in summaries[0]
-assert 'SIGNIFICANT LINEAR CORRELATION: YES'in summaries[1]
+assert len(summaries)==3 and [rows[0].split(';')[0]for rows in summaries]==['n=9','n=7','n=9']
+assert 'LINEAR CORRELATION: NO'in summaries[0]
+assert 'LINEAR CORRELATION: YES'in summaries[1]
 predictions=[rows for title,rows in pages if title=='PREDICTION / RESIDUAL']
 assert predictions[0][0]=='PREDICTED y=0.81666667',predictions
 assert predictions[1][0]=='PREDICTED y=0.85318072',predictions

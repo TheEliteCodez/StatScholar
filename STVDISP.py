@@ -1,5 +1,5 @@
 import STCORE as c
-def view(title,lines,graph=False,top=0):
+def view(title,lines,graph=False,top=0,work=False):
  if len(lines)==0:
   lines= ('NO CONTENT',)
  count=sum((1 for line in c.wrapped_lines(lines)))
@@ -8,19 +8,17 @@ def view(title,lines,graph=False,top=0):
   c.cls()
   end=min(count,top+c.VIEW_LINES)
   print(title[:30])
-  print(str(top+1)+'-'+str(end)+'/'+str(count))
   for i,line in enumerate(c.wrapped_lines(lines)):
    if i>=end:
     break
    if i>=top:
     print(line)
-  if graph:
-   print('6 SHOW GRAPH  < BACK  > NEXT')
-  elif c.HAS_KEYS:
-   print('LEFT = BACK  RIGHT = NEXT')
-  else:
-   print('ENTER NEXT  - PREV  0 BACK')
+  counter=str(top+1)+'-'+str(end)+'/'+str(count)
+  footer=' 5WORK 6GRAPH < >'if work and graph else' 5WORK <BACK >NEXT'if work else' 6GRAPH <BACK >NEXT'if graph else' <BACK >NEXT'if c.HAS_KEYS else' ENTER NEXT - PREV'
+  print(counter+footer)
   k=c.wait_key()
+  if k=='5'and work:
+   return ('work',top)
   if k=='6'and graph:
    return ('graph',top)
   if k in ('up','u'):

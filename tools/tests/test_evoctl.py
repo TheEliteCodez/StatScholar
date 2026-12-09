@@ -14,6 +14,40 @@ import evo_usb as usb
 
 
 class EvoCtlTests(unittest.TestCase):
+    def test_ram_source_replaces_archive_and_is_read_back(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'STCORE.py';path.write_text('x=1\n')
+            old={'dispName':'STCORE','type':18,'mem':True}
+            ram={'dispName':'STCORE','type':15,'mem':False}
+            with patch.object(usb,'_put_request') as delete,patch.object(usb,'send_file') as send, \
+                 patch.object(evoctl,'directory',return_value=[ram]), \
+                 patch.object(evoctl,'read_variable',return_value=b'container'), \
+                 patch.object(evoctl,'source_bytes',return_value=b'x=1\n'):
+                evoctl.sync_ram_source(path,[old])
+            delete.assert_called_once()
+            send.assert_called_once_with(str(path),'STCORE')
+
+    def test_matching_ram_source_is_reused_and_shadow_archive_removed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'STCORE.py';path.write_text('x=1\n')
+            ram={'dispName':'STCORE','type':15,'mem':False}
+            old={'dispName':'STCORE','type':18,'mem':True}
+            with patch.object(usb,'_put_request') as delete,patch.object(usb,'send_file') as send, \
+                 patch.object(evoctl,'read_variable',return_value=b'container') as read, \
+                 patch.object(evoctl,'source_bytes',return_value=b'x=1\n'):
+                evoctl.sync_ram_source(path,[ram,old])
+            send.assert_not_called();delete.assert_called_once();read.assert_called_once_with(ram)
+
+    def test_ram_readback_mismatch_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'STCORE.py';path.write_text('x=1\n')
+            ram={'dispName':'STCORE','type':15,'mem':False}
+            with patch.object(usb,'send_file'),patch.object(evoctl,'directory',return_value=[ram]), \
+                 patch.object(evoctl,'read_variable',return_value=b'container'), \
+                 patch.object(evoctl,'source_bytes',return_value=b'wrong'):
+                with self.assertRaisesRegex(RuntimeError,'Readback mismatch: STCORE'):
+                    evoctl.sync_ram_source(path,[])
+
     def test_library_roundtrip_and_wrapper_conversion_preserve_bytecode(self):
         bytecode = b'M\x05\x05\x1fexample\0\xff'
         container = evoctl.package_library('STTEST', bytecode)

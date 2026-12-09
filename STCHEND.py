@@ -1,5 +1,6 @@
+import STCORE as c
 def conclusion(data):
- table,label,random,alpha,nc,observed,expected,ts,df,p,cv,fitted,rt,ct=data
+ table,label,random,alpha,nc,observed,expected,ts,df,p,cv,fitted,rt,ct=data[:14]
  reject=p<=alpha
  evidence='SUFFICIENT'if reject else'NOT SUFFICIENT'
  subject='THE ROW AND COLUMN VARIABLES ARE ASSOCIATED'if table else'THE POPULATION DISTRIBUTION DIFFERS FROM THE SPECIFIED MODEL'
@@ -9,4 +10,4 @@ def conclusion(data):
  if label:
   rows.append('CONTEXT: '+label)
  rows+= ['FINAL CONCLUSION:','AT THE %.8g%% SIGNIFICANCE LEVEL, THERE IS %s EVIDENCE TO CONCLUDE THAT %s.'% (100*alpha,evidence,subject),'H0: '+ ('THE VARIABLES ARE INDEPENDENT.'if table else'THE POPULATION DISTRIBUTION MATCHES THE SPECIFIED MODEL.'),'H1: '+ ('THE VARIABLES ARE ASSOCIATED.'if table else'THE POPULATION DISTRIBUTION DIFFERS FROM THE SPECIFIED MODEL.')]
- return rows
+ return rows+c.p_words(p,alpha,'>')

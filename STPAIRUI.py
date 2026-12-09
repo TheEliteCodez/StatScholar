@@ -7,16 +7,12 @@ def conclusion(setup,reject):
  lead='THERE IS '+ ('SUFFICIENT'if reject else'NOT SUFFICIENT')+' EVIDENCE TO '+action+' THE CLAIM THAT '
  return lead+statement
 def step(index,setup,result,probability,critical,reject):
- null=setup['null']
- alt=setup['alternative']
  alpha=setup['alpha']
- parameter=setup['parameter']
- kind='z'if result['df']is None else't'
  if index==7:
   return c.call('STHYPVAL','step',index,setup,result,probability,critical,reject)
  if index==8:
-  return ['REJECT H0'if reject else'FAIL TO REJECT H0','INITIAL CONCLUSION: SINCE THE p-VALUE, %.10g, IS %s THE SIGNIFICANCE LEVEL, %.8g, WE %s THE NULL HYPOTHESIS.'% (probability,'LESS THAN OR EQUAL TO'if reject else'GREATER THAN',alpha,'REJECT'if reject else'FAIL TO REJECT')]
- return ['REJECT H0'if reject else'FAIL TO REJECT H0','BECAUSE p=%.10g %s alpha=%.10g.'% (probability,'<='if reject else'>',alpha),'FINAL CONCLUSION ('+ ('TISE'if reject else'TINSE')+'):','AT THE %.8g%% SIGNIFICANCE LEVEL, '% (100*alpha)+conclusion(setup,reject)]
+  return ['REJECT H0'if reject else'FAIL TO REJECT H0','INITIAL CONCLUSION: SINCE THE p-VALUE, %.10g, IS %s THE SIGNIFICANCE LEVEL, %.8g, WE %s THE NULL HYPOTHESIS.'% (probability,'LESS THAN OR EQUAL TO'if reject else'GREATER THAN',alpha,'REJECT'if reject else'FAIL TO REJECT')]+c.p_words(probability,alpha,setup['alternative'])
+ return ['REJECT H0'if reject else'FAIL TO REJECT H0','BECAUSE p=%.10g %s alpha=%.10g.'% (probability,'<='if reject else'>',alpha),'FINAL CONCLUSION ('+ ('TISE'if reject else'TINSE')+'):']+c.p_words(probability,alpha,setup['alternative'])+['AT THE %.8g%% SIGNIFICANCE LEVEL, '% (100*alpha)+conclusion(setup,reject)]
 def review(test,data):
  return c.call('STPAIRIP','review',test,data)
 def advance(test,data,state,value):

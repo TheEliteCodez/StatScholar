@@ -37,7 +37,7 @@ def paint(kind,center,spread,event=None,bounds=(),label=None,probability=None,ar
  plt=frame(title,label+' AXIS')
  if plt is None:
   return False
- caption=(area_label+'=%.7g')%probability if probability is not None else'df=%.5g'%spread if kind in ('t','CHI')else'a=%.5g; b=%.5g'%(center,spread)if kind=='UNIFORM'else'SD / SE=%.5g'%spread
+ caption=(area_label+'=%.7g')%probability if probability is not None else'df=%.5g'%spread if kind in ('t','CHI')else'a=%.5g; b=%.5g'%(center,spread)if kind=='UNIFORM'else('SE'if label in('x-bar','p-hat')else'SD')+'=%.5g'%spread
  ink(plt,caption,160-3*len(caption),34,BLACK)
  at=lambda x:scale(x,low,high)
  line(plt,26,142,306,142)
@@ -82,7 +82,7 @@ def paint(kind,center,spread,event=None,bounds=(),label=None,probability=None,ar
  if kind=='UNIFORM':
   plt.text_at(2,'HEIGHT=%.6g'% (1/ (spread-center)),'center')
  elif standard:
-  plt.text_at(2,label+' / z ALIGNED; SE=%.5g'%spread,'center')
+  plt.text_at(2,label+' / z ALIGNED; '+('SE'if label in('x-bar','p-hat')else'SD')+'=%.5g'%spread,'center')
  elif kind=='POSITION':
   plt.text_at(2,'POSITION ONLY; NO NORMAL MODEL','center')
  if len(finite)!=len(bounds):

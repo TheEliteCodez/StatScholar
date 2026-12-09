@@ -16,7 +16,8 @@ def dotplot_session(values=None):
  graph= ('STGRT','paint',(rows,'DOTPLOT'))
  if STCORE.ON_TI:
   STCORE.show_graph(graph)
- STCORE.paged_results('GRAPH > DOTPLOT COUNTS',len(rows),lambda i: (STCORE.exact_text(rows[i][0]),rows[i][1]),['VALUE=COUNT; INCLUDE ZERO GAPS'],drawing=[],graph=graph)
+ gaps=all(x[1]==1 for x,f in rows)and rows[-1][0][0]-rows[0][0][0]<RAW_LIMIT
+ STCORE.paged_results('GRAPH > DOTPLOT COUNTS',len(rows),lambda i: (STCORE.exact_text(rows[i][0]),rows[i][1]),['VALUE / COUNT','INTEGER GAPS: COUNT 0'if gaps else'OBSERVED VALUES ONLY'],drawing=[],graph=graph)
 def paint(rows,title='DOTPLOT'):
  from STGPEN import frame,line,ink,scale,dot,number,BLACK
  n=len(rows)
@@ -60,7 +61,7 @@ def show(ts,df,alpha,p,cv,key):
  plt.pen('thin','solid')
  plt.color(0,0,0)
  plt.text_at(1,'CORRELATION '+ ('REJECTION'if rejection else'p-VALUE'),'center')
- plt.text_at(2,'t AXIS; df=%d; TWO TAILS'%df,'center')
+ plt.text_at(2,('t AXIS; df=%d; TWO TAILS'if rejection else'UNDER H0: |t| OR LARGER; df=%d')%df,'center')
  plt.color(210,45,45)
  plt.text_at(3,'CV=+/-%.8g (RED)'%cv,'center')
  plt.color(0,135,55)
@@ -87,6 +88,6 @@ def show(ts,df,alpha,p,cv,key):
  plt.color(0,0,0)
  plt.line(at(0),50,at(0),57)
  plt.text_at(10,'AXIS: %.6g TO %.6g'% (-extent,extent),'center')
- plt.text_at(11,'alpha=%.7g'%alpha if rejection else'p-VALUE=%.7g'%p,'center')
+ plt.text_at(11,'alpha=%.7g'%alpha if rejection else'p-VALUE=%.7g CHANCE'%p,'center')
  plt.text_at(12,'LEFT = BACK  RIGHT = NEXT','center')
  return c.call('STGKEY','wait',plt)

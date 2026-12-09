@@ -35,12 +35,12 @@ class ChiConclusion(unittest.TestCase):
             pages=[]
             def view(title,rows):
                 pages.append((title,list(rows)))
-                if stop and title=='CHI-SQUARE TEST':return 'back'
-            with patch.object(c,'ON_TI',False),patch.object(c,'view',side_effect=view):
+                if stop and title=='CHI-SQUARE: SHOW WORK':return 'back'
+            with patch.object(c,'ON_TI',False),patch.object(c,'view',side_effect=view),patch.object(c,'menu',side_effect=['7','6','0']):
                 c.call('STCHISH','show',payload())
             titles=[t for t,r in pages]
-            self.assertEqual(titles[-1],'CHI-SQUARE TEST' if stop else 'CHI-SQUARE FINAL CONCLUSION')
-            if not stop:self.assertEqual(titles[-2],'CHI-SQUARE TEST')
+            self.assertEqual(titles[-1],'CHI-SQUARE: CONCLUSION')
+            self.assertEqual(titles[-2],'CHI-SQUARE: SHOW WORK')
 
     def test_real_home_results_release_work_before_final_formatter(self):
         code=r'''
@@ -51,7 +51,7 @@ original=builtins.__import__;refs=[];finals=[]
 def guard(name,*args,**kwargs):
  if name=='STCHEND':
   gc.collect()
-  assert not any(n in sys.modules for n in ('STCHI','STCHIM','STCHRES','STCHROW','STCHITI','STVDISP','STGCHI'))
+  assert not any(n in sys.modules and n not in c._pinned for n in ('STCHI','STCHIM','STCHRES','STCHROW','STCHITI','STVDISP','STGCHI'))
   assert all(r() is None for r in refs),'Work code retained before final conclusion'
  module=original(name,*args,**kwargs)
  if name in ('STCHRES','STCHROW','STCHITI'):
@@ -61,7 +61,7 @@ def guard(name,*args,**kwargs):
 builtins.__import__=guard
 viewer=c.view
 def view(title,rows):
- if title=='CHI-SQUARE FINAL CONCLUSION':
+ if title=='CHI-SQUARE: CONCLUSION':
   rows=list(rows);finals.append(rows)
  return viewer(title,rows)
 c.view=view
@@ -71,6 +71,7 @@ cases=[['15','5','car colors','1','.05','4','30','10','20','20','1','0','0','0']
  ['15','6','smoking and illness','1','.05','2','2','20','20','20','20','0','0']]
 for repeat in range(2):
  for answers in cases:
+  answers=answers[:-3]+['7','6','0','0','0'] if answers[1]=='5' else answers[:-2]+['7','6','0','0','0']
   pending=iter(answers);builtins.input=lambda prompt='':next(pending)
   with contextlib.redirect_stdout(io.StringIO()):STAT1.main()
   assert not list(pending) and not c.topic_modules() and not c._call_depth

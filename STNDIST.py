@@ -51,7 +51,7 @@ def z_menu(mean=None,sd=None):
 def z_list(mean,sd,variance,inclusive=False,values=None):
  import STNOBS as normal
  owned=values is None
- values=values if values is not None else [c.read_exact('OBSERVATION x: ')for i in range(c.read_size('HOW MANY OBSERVATIONS: ',c.MAX_ROWS))]
+ values=values if values is not None else [c.read_exact('OBSERVATION x: ')for i in range(c.read_size('HOW MANY OBSERVATIONS: ',30))]
  while True:
   key=c.menu('SAVED OBSERVATIONS', [('1','Z / LOW-HIGH REPORT'), ('2','x AND z AXES / MARK VALUES'), ('3','EDIT OBSERVATION'), ('4','BOUNDARY RULE')])
   if key=='0':

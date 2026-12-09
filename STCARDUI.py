@@ -1,10 +1,14 @@
 import STCORE as c
 
-def query():
- key=c.menu('CARD CONDITION',[('1','CHOOSE RANK / SUIT / COLOR'),('2','TYPE EVENT: AND / OR / NOT')])
+def query(ordered=False):
+ key=c.menu('CARD FOR THIS DRAW'if ordered else'ONE CARD MAY MATCH MANY RULES',[('1','CHOOSE RANK / SUIT / COLOR'),('2','TYPE EVENT: AND / OR / NOT')])
  if key=='0':
   return
- return c.call('STEXPER','guided_event','cards')if key=='1'else input('CARD EVENT (E.G. 7 AND NOT HEARTS): ').strip().upper()
+ if key=='1':
+  return c.call('STEXPER','guided_event','cards')
+ print('SEPARATE SEVEN OUTSIDE SUITS:')
+ print('7 AND NOT HEARTS AND NOT SPADES')
+ return input('CARD EVENT (AND / OR / NOT): ').strip().upper()
 
 def read(ordered=False):
  key=c.menu('CARD DRAWS',[('1','WITHOUT REPLACEMENT'),('2','REPLACE AFTER EACH DRAW')])
@@ -20,7 +24,7 @@ def read(ordered=False):
  count=n if ordered else c.read_size('NUMBER OF COUNT CONDITIONS: ',c.MAX_ROWS)
  for i in range(count):
   c.heading(('DRAW POSITION 'if ordered else'CONDITION ')+str(i+1))
-  label=query()
+  label=query(ordered)
   if not label:
    return
   labels.append(label)

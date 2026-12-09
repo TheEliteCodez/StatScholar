@@ -41,6 +41,7 @@ def run():
     def dead(names):
         gc.collect()
         for name in names:
+            if name in c._pinned:continue
             assert name not in sys.modules,('Module retained',name,phase[0])
             assert all(r() is None for r in refs.get(name,())),('Code retained',name,phase[0])
     def guarded(name,*args,**kwargs):
@@ -56,9 +57,8 @@ def run():
         elif name in LEAVES:dead(('STHYP',)+MATH+tuple(n for n in LEAVES if n!=name))
         elif name=='STVDISP':dead(('STHYP',)+LEAVES+MATH)
         elif name=='STHTPLOT':dead(('STHYP','STVDISP')+LEAVES+MATH)
-        if name=='STHTHEAD':dead(('STHTPLOT','STGPEN','STGINK'))
-        elif name=='STHTHEAD':dead(('STHTPLOT','STHTHEAD','STGINK','STGPEN'))
-        elif name=='STGKEY':dead(('STHTPLOT','STHTHEAD','STHTHEAD','STGINK','STGPEN'))
+        # Graph helpers share one graph scope; all are released on its return.
+        if name in ('STHTHEAD','STGKEY'):dead(('STGPEN',))
         module=original_import(name,*args,**kwargs)
         if name in WATCH:
             refs.setdefault(name,[]).append(weakref.ref(module))
@@ -116,7 +116,7 @@ def run():
     finally:
         builtins.__import__=original_import;builtins.input=original_input;c.call=original_call
         c.view=viewer;c.wait_key=wait;c.ON_TI=old_ti;c.KEY_STYLE=old_style
-    return {'scope':'20 real problems in four continuous runs; all nine steps, review 1..12, text and TI plot/key stubs. Module/function/class and previous-model lifetime checks; not physical heap measurements.',
+    return {'scope':'20 real problems in four continuous runs; all nine steps, review 1..12, text and TI plot/key stubs. Navigation code stays resident during a flow; other modules and prior models are released between stages/problems, and every cached module/function/class is released on exit. Not physical heap measurements.',
         'runs':records,'failures':[],
         'runtime_sha256':{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(ROOT.glob('ST*.py'))}}
 

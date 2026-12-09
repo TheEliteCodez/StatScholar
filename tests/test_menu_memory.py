@@ -9,6 +9,66 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class MenuMemory(unittest.TestCase):
+    def test_dependent_groups_are_next_to_independent_groups_on_first_page(self):
+        self.run_fresh(r'''
+from unittest.mock import patch
+import STAT1,STCORE as c
+with patch.object(c,'menu',return_value='0') as menu:
+    STAT1.hypothesis_choice()
+items=menu.call_args.args[1]
+assert items[3]==('4','2-MEAN t / INDEPENDENT')
+assert items[4]==('8','PAIRED t / DEPENDENT GROUPS')
+with patch.object(c,'menu',return_value='8'):
+    assert STAT1.hypothesis_choice()==('call','STPAIRIP','session',())
+''')
+
+    def test_native_startup_and_hypothesis_navigation_do_not_import_solver_modules(self):
+        self.run_fresh(r'''
+import builtins,contextlib,io,sys,types
+ti=types.ModuleType('ti_system')
+digits=(102,92,93,94,82,83,84,72,73,74)
+def keys(choices):
+    return iter(v for choice in choices for key in [digits[int(ch)] for ch in choice]+[105] for v in (0,key,key,0))
+pending=keys(['15','0','0'])
+ti.get_key=lambda mode:next(pending)
+ti.disp_clr=lambda:None
+sys.modules['ti_system']=ti
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+    assert not name.startswith('ST') or name=='STAT1',('Menu imported a solver module',name)
+    return original(name,*args,**kwargs)
+builtins.__import__=guarded
+with contextlib.redirect_stdout(io.StringIO()) as output:
+    import STAT1
+assert STAT1.c is None
+assert 'HYPOTHESIS TESTING' in output.getvalue()
+for option in range(1,12):
+    pending=keys([str(option)])
+    with contextlib.redirect_stdout(io.StringIO()):
+        choice=STAT1.hypothesis_choice()
+    assert choice is not None
+assert STAT1.c is None
+assert not any(n.startswith('ST') and n!='STAT1' for n in sys.modules)
+''')
+
+    def test_home_hypothesis_menu_avoids_confidence_and_solver_flow_imports(self):
+        self.run_fresh(r'''
+import builtins,contextlib,io,sys
+import STAT1,STCORE as c
+original=builtins.__import__
+def guarded(name,*args,**kwargs):
+    assert name not in ('STCIMEAN','STCIUI','STHYFLOW'),('Unnecessary navigation import',name)
+    return original(name,*args,**kwargs)
+builtins.__import__=guarded
+pending=iter(['15','0','0'])
+builtins.input=lambda prompt='':next(pending)
+with contextlib.redirect_stdout(io.StringIO()) as output:
+    STAT1.main()
+assert 'HYPOTHESIS TESTING' in output.getvalue()
+assert not list(pending)
+assert not c.topic_modules() and not c._call_depth
+''')
+
     def run_fresh(self, code):
         run = subprocess.run([sys.executable, '-B', '-c', code], cwd=ROOT,
                              capture_output=True, text=True, timeout=60)

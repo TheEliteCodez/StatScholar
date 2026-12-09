@@ -8,6 +8,22 @@ from test_worked_substitutions import flow
 
 
 class RawMeanMemory(unittest.TestCase):
+    def test_numeric_list_choice_preserves_list(self):
+        import types
+        import sys
+        import STMEANIN
+        values=[4,7,13,8]
+        original=values[:]
+        fake=types.ModuleType('ti_system')
+        fake.recall_list=unittest.mock.Mock(return_value=values)
+        with patch.dict(sys.modules,{'ti_system':fake}),patch('builtins.input',side_effect=['0','1']),patch.object(c,'heading'):
+            mean,sd,n=STMEANIN.read_raw('GROUP 1 MEASUREMENTS')
+        fake.recall_list.assert_called_once_with('1')
+        self.assertEqual(values,original)
+        self.assertEqual(n,4)
+        self.assertAlmostEqual(mean,statistics.mean(values))
+        self.assertAlmostEqual(sd,statistics.stdev(values))
+
     def test_interval_avoids_full_descriptive_engine(self):
         original=c.call
         def call(module,function,*args):

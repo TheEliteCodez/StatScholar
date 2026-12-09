@@ -32,9 +32,10 @@ python -m pip install -r tools/requirements.txt
 python tools/evoctl.py load
 ```
 
-[EvoCtl](tools/README.md) builds the supporting modules into Archive, restores
-the STAT1 launcher in RAM, and verifies the files. Running `load` again after
-battery-related RAM loss reuses matching archived helpers. It also provides
+[EvoCtl](tools/README.md) keeps frequently used helpers in RAM and remaining
+compiled helpers in Archive, restores the STAT1 launcher, and verifies the files.
+Running `load` again after battery-related RAM loss restores missing RAM files
+and reuses matching archived helpers. It also provides
 calculator file management, screenshots, CSV import, and device controls.
 
 For browser-based source installation with TI Connect Evo:

@@ -17,19 +17,20 @@ def show(ts,df1,df2,alpha,p,cv,key):
    'AREA=%.10g'%(alpha if key=='1'else p)])
   return False
  high=max(1,1.6*cv,1.15*ts)
- mode=max(high/1600,(df1-2)*df2/(df1*(df2+2)))
+ rejection=key=='1'
+ cutoff=cv if rejection else ts
+ detail=df1<2
+ mode=max(high/1600,(cutoff if cutoff>0 else cv)if detail else(df1-2)*df2/(df1*(df2+2)))
  a,b=df1/2,df2/2
  def height(x):
   x=max(x,high/1600)
   return math.exp(min(0,(a-1)*math.log(x/mode)-(a+b)*math.log((df2+df1*x)/(df2+df1*mode))))
- rejection=key=='1'
- cutoff=cv if rejection else ts
  plt.cls()
  plt.window(0,319,0,209)
  plt.pen('thin','solid')
  plt.color(0,0,0)
- plt.text_at(1,'ANOVA F '+('REJECTION'if rejection else'p-VALUE'),'center')
- plt.text_at(2,'F AXIS; df=(%d,%d)'%(df1,df2),'center')
+ plt.text_at(1,'ANOVA F '+('REJECTION'if rejection else'p-VALUE UNDER H0'),'center')
+ plt.text_at(2,('TAIL SCALED / DENSITY CAPPED; 'if detail else'F AXIS; ')+'df=(%d,%d)'%(df1,df2),'center')
  plt.color(210,45,45)
  plt.text_at(3,'CV=%.8g (RED MARK)'%cv,'center')
  plt.color(0,135,55)
@@ -53,7 +54,7 @@ def show(ts,df1,df2,alpha,p,cv,key):
   px=26+280*value/high
   plt.line(px,54,px,124)
  plt.color(0,0,0)
- plt.text_at(10,'AXIS: 0 TO %.6g'%high,'center')
- plt.text_at(11,('alpha=%.7g'%alpha)if rejection else'p-VALUE=%.7g'%p,'center')
+ plt.text_at(10,'RIGHT OF %.6g; F AXIS 0..%.5g'%(cutoff,high),'center')
+ plt.text_at(11,('alpha=%.7g'%alpha)if rejection else'p-VALUE=%.7g CHANCE'%p,'center')
  plt.text_at(12,'LEFT = BACK  RIGHT = NEXT','center')
  return c.call('STGKEY','wait',plt)

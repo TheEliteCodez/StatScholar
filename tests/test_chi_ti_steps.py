@@ -11,14 +11,14 @@ class ChiAnswerPages(unittest.TestCase):
         data=(False, 'dice', 'PASS', .05, 3, [10,20,30], [10,20,30],
               0, 1, 1, math.critical(.05,1), 1, None, None)
         pages=[]
-        with patch.object(c,'ON_TI',False),patch.object(c,'view',side_effect=lambda title,lines:pages.append((title,list(lines)))):
+        with patch.object(c,'ON_TI',False),patch.object(c,'menu',side_effect=['7','6','0']),patch.object(c,'view',side_effect=lambda title,lines:pages.append((title,list(lines)))):
             display.show(data)
         self.assertEqual([title for title,rows in pages],
-                         ['CHI GOF ANSWER','CHI-SQUARE TEST','CHI-SQUARE FINAL CONCLUSION'])
+                         ['CHI GOF ANSWER','CHI-SQUARE: SHOW WORK','CHI-SQUARE: CONCLUSION'])
         self.assertIn('df=3-1-1=1',pages[1][1])
         for k,count in enumerate((10,20,30)):
-            self.assertIn('CATEGORY %d: O=%g; E=60*(%g/60)=%g; (O-E)^2/E=(%g-%g)^2/%g=0'%
-                          (k+1,count,count,count,count,count,count),pages[1][1])
+            self.assertIn('CATEGORY %d: O=%g; E=60*(%g)=%g; (O-E)^2/E=(%g-%g)^2/%g=0'%
+                          (k+1,count,count/60,count,count,count,count),pages[1][1])
         self.assertIn('FAIL TO REJECT H0',pages[0][1])
         self.assertIn('NOT SUFFICIENT EVIDENCE',' '.join(pages[2][1]))
 
@@ -28,7 +28,7 @@ class ChiAnswerPages(unittest.TestCase):
         data=(True, '', 'PASS', .05, 3, observed, expected,ts,df,
               math.survival(ts,df),math.critical(.05,df),0,rt,ct)
         pages=[]
-        with patch.object(c,'ON_TI',False),patch.object(c,'view',side_effect=lambda title,lines:pages.append(list(lines))):
+        with patch.object(c,'ON_TI',False),patch.object(c,'menu',side_effect=['7','6','0']),patch.object(c,'view',side_effect=lambda title,lines:pages.append(list(lines))):
             display.show(data)
         for i,value in enumerate(observed):
             row=next(line for line in pages[1] if line.startswith('R%d C%d:'%(i//3+1,i%3+1)))

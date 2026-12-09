@@ -1,6 +1,6 @@
 import STCORE
 def experiment_inputs(kind):
- STCORE.heading('P01 / C05 EXPERIMENT')
+ STCORE.heading('CARDS: STANDARD DECK'if kind=='cards'else'RANDOM EXPERIMENT')
  if kind=='roulette':
   zeros=STCORE.read_size('ZERO SPACES (0,00 -> 2): ',STCORE.MAX_OUTCOMES-1,0)
   last=STCORE.read_size('LAST NUMBER (USUALLY 36): ',STCORE.MAX_OUTCOMES-zeros)

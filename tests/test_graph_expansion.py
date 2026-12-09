@@ -38,7 +38,7 @@ class Plot(types.ModuleType):
 class ExpandedGraphs(unittest.TestCase):
     def test_unshaded_curve_caption_identifies_the_model_parameter(self):
         import STGCPLOT as renderer
-        for kind,center,spread,expected in [('t',0,9,'df=9'),('CHI',0,9,'df=9'),('UNIFORM',2,12,'a=2; b=12'),('NORMAL',100,15,'SD / SE=15')]:
+        for kind,center,spread,expected in [('t',0,9,'df=9'),('CHI',0,9,'df=9'),('UNIFORM',2,12,'a=2; b=12'),('NORMAL',100,15,'SD=15')]:
             with self.subTest(kind=kind),patch.object(renderer,'ink',wraps=renderer.ink) as ink:
                 self.render('STGCURV','show',kind,center,spread)
                 self.assertEqual(ink.call_args_list[0].args[1],expected)
@@ -114,10 +114,11 @@ for N,K,n in [(20,8,5),(10,4,3),(5,0,3),(5,5,3),(5,3,5)]:
                 with self.subTest(kind=kind,event=event):self.render('STGCURV','show',kind,center,spread,event,bounds)
 
     def test_close_curve_labels_use_leaders_instead_of_overlapping(self):
-        import STGINK as pen
+        import STGTAG
+        pen=STGTAG.font
         import STGCPLOT as renderer
         with patch.object(renderer,'ink',wraps=renderer.ink) as direct,patch.object(pen,'ink',wraps=pen.ink) as leaders:
-            self.render('STGCURV','show','NORMAL',.4,.05,'3',(.3999,.4001),'p-hat')
+            self.render('STGCURV','show','NORMAL',.4,.05,'3',(.3999,.4001),'p-hat',.001595768)
         self.assertTrue(leaders.call_count)
         boxes=[]
         for call in direct.call_args_list+leaders.call_args_list:

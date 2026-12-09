@@ -46,7 +46,7 @@ def significance_menu():
   elif key=='3':
    p=STCORE.read_exact('p-VALUE: ')
    alpha=STCORE.read_exact('alpha: ')
-   STCORE.results('STUDY > SIGNIFICANCE', [('STATISTICALLY SIGNIFICANT','YES'if STCORE.compare_exact(p,alpha)<=0 else'NO'), ('PRACTICALLY SIGNIFICANT','NEED EFFECT SIZE / CONTEXT')], ['COMPARE p-VALUE <= alpha'])
+   STCORE.results('STUDY > SIGNIFICANCE', [('STATISTICALLY SIGNIFICANT','YES'if STCORE.compare_exact(p,alpha)<=0 else'NO'), ('PRACTICALLY SIGNIFICANT','NEED EFFECT SIZE / CONTEXT')], ['p-VALUE='+STCORE.exact_text(p),'alpha='+STCORE.exact_text(alpha)]+STCORE.p_words(STCORE.number(p),STCORE.number(alpha))[:1])
 def large_numbers():
  definition_pages('LAW OF LARGE NUMBERS','AS THE NUMBER OF INDEPENDENT TRIALS WITH THE SAME PROBABILITY BECOMES LARGE, RELATIVE FREQUENCY TENDS TO GET CLOSER TO THE TRUE PROBABILITY. SEE RELATIVE FREQUENCY AND EMPIRICAL PROBABILITY. THIS DOES NOT MEAN A LOSING STREAK MAKES A WIN DUE.')
 def statistical_concepts():

@@ -73,16 +73,17 @@ class HypothesisGraph(unittest.TestCase):
         for actions,expected in [(('next','next'),['alpha','p']),(('back',),['alpha'])]:
             regions=[]
             actions=iter(actions)
-            def dispatch(module,function,*args):
-                if (module,function)==('STHTPLOT','curve'):
-                    regions.append(args[-1])
-                    return 4
-                if (module,function) in (('STHTHEAD','prepare'),('STHTAR','prepare')):
-                    return []
-                if (module,function)==('STGKEY','wait'):
-                    return next(actions)
+            def curve(*args):
+                regions.append(args[-1])
+                return 4
+            import STHTAR as area
+            import STGKEY as keys
             result_action='next' if len(expected)==2 else 'back'
-            with patch.object(c,'call',side_effect=dispatch):
+            with patch.dict(sys.modules,STHTPLOT=graph,STHTHEAD=labeler,STHTAR=area,STHTAX=axislabeler,STGKEY=keys), \
+                 patch.object(graph,'curve',side_effect=curve), \
+                 patch.object(labeler,'prepare',return_value=[]),patch.object(area,'prepare',return_value=[]), \
+                 patch.object(labeler,'labels'),patch.object(axislabeler,'labels'), \
+                 patch.object(labeler,'heading',return_value=object()),patch.object(keys,'wait',side_effect=lambda plot:next(actions)):
                 from STHTRUN import run
                 self.assertEqual(run(setup,result,.02,(1.645,),('alpha','p')),result_action)
             self.assertEqual(regions,expected)
@@ -207,7 +208,7 @@ class HypothesisGraph(unittest.TestCase):
                 if (module,function)==('STHYME','session'):
                     return setup,result,None
                 return original_call(module,function,*args)
-            with patch.object(c,'call',side_effect=dispatch):
+            with patch.object(c,'call',side_effect=dispatch),patch.object(STAT1,'hypothesis_choice',side_effect=lambda:next(choices)):
                 STAT1.hypothesis()
         self.assertEqual(len(plt.frames),4)
         titles=[call.args[0] for call in view.call_args_list]

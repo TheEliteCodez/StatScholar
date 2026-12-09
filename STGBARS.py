@@ -88,6 +88,7 @@ def show(source,event=None,title='PROBABILITY BARS',cdf=False,divisor=1):
     line(plt,at,y,min(306,at+5),y)
     previous= (at,y)
    else:
+    at=int(round(at))
     width=min(10,100/max(1,end-start))
     for dx in range(-int(width),int(width)+1):
      line(plt,at+dx,160,at+dx,y)

@@ -12,7 +12,9 @@ class TrimmedProgram(unittest.TestCase):
         # Dedicated math, CI rendering, and graph metadata modules reduce native heap peaks.
         # Source inventory is measured separately from the Python heap.
         self.assertLessEqual(len(modules), 183)  # Includes staged regression, card-hand, and probability-work tools.
-        self.assertLess(sum(p.stat().st_size for p in modules), 372771)
+        # P-value interpretations and UI/work fit within 388k source inventory; Archive bytecode
+        # and physical heap acceptance are measured separately on the Evo.
+        self.assertLess(sum(p.stat().st_size for p in modules), 388000)
         self.assertFalse((ROOT / 'EVOMEM.py').exists())
         self.assertFalse((ROOT / 'EVOPROBE.py').exists())
         self.assertFalse((ROOT / 'STCI.py').exists())

@@ -25,19 +25,23 @@ Connect and turn on the calculator, then run:
 python tools/evoctl.py load
 ```
 
-This builds every root `ST*.py` helper with MicroPython's MPY5 compiler, stores
-the compiled helpers in **Archive**, transfers **STAT1** to **RAM**, verifies
-the stored contents, and starts STAT1. It uses the sources in this checkout;
+This keeps the frequently used raw-data, binomial, hypothesis, paired-data, graph and shared helpers
+as source in **RAM**, stores the remaining compiled helpers in **Archive**,
+transfers **STAT1** to **RAM**, verifies the stored contents, and starts STAT1.
+The RAM layout avoids repeated slow Archive-library imports on the tested Evo.
+It uses the sources in this checkout;
 there is no dependency on local scratch files or prebuilt libraries. Temporary
 compiler outputs are removed when the command finishes.
 
-Matching archived helpers are read back and reused. After battery-related RAM
-loss, this normally only needs to restore STAT1. Source versions of current
-helpers are replaced with their compiled libraries to avoid import shadowing.
+Matching helpers are read back and reused. After battery-related RAM loss,
+`load` restores the missing RAM helpers and STAT1. The loader removes a matching
+helper's old storage variant when switching between RAM source and Archive
+bytecode, so imports resolve to one current copy.
 Variables outside the current StatScholar module set are left in place. The
 command does not remove obsolete modules from older versions.
 
-The compiler version is intentional: `mpy-cross==1.12` emits MPY5 with cached
+For the archived helpers, the compiler version is intentional:
+`mpy-cross==1.12` emits MPY5 with cached
 lookups and 31-bit small integers, matching the tested Evo build. A newer
 compiler may emit an incompatible bytecode format. The transport also supports
 the OS 7.0 library wrapper; current physical validation is on Evo OS 7.1.

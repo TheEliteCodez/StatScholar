@@ -23,7 +23,7 @@ def summary(data):
   'RIGHT-TAIL CV=%.10g'%r['critical'],'p-VALUE=%.10g'%r['p'],
   'REJECT H0'if reject else'FAIL TO REJECT H0',
   'p %.8g %s alpha %.8g'%(r['p'],'<='if reject else'>',alpha),
-  ('SUFFICIENT'if reject else'INSUFFICIENT')+' EVIDENCE THE POPULATION MEANS DIFFER.']
+  ('SUFFICIENT'if reject else'INSUFFICIENT')+' EVIDENCE THE POPULATION MEANS DIFFER.']+c.p_words(r['p'],alpha,'>')
 
 def hypotheses(data):
  return ['H0: ALL POPULATION MEANS ARE EQUAL',
@@ -34,9 +34,9 @@ def hypotheses(data):
 
 def table(r):
  return ['SOURCE: SS; df; MS',
-  'BETWEEN: %.10g; %d; %.10g'%(r['ssb'],r['df1'],r['msb']),
-  'WITHIN: %.10g; %d; %.10g'%(r['ssw'],r['df2'],r['msw']),
-  'TOTAL: %.10g; %d'%(r['ssb']+r['ssw'],r['n']-1),
+  'BETWEEN GROUPS: SS=%.10g; df=%d; MS=%.10g'%(r['ssb'],r['df1'],r['msb']),
+  'WITHIN GROUPS: SS=%.10g; df=%d; MS=%.10g'%(r['ssw'],r['df2'],r['msw']),
+  'TOTAL: SS=%.10g; df=%d'%(r['ssb']+r['ssw'],r['n']-1),
   'F=MSbetween/MSwithin=%.10g/%.10g=%.10g'%(r['msb'],r['msw'],r['ts'])]
 
 def group_rows(data):
@@ -68,7 +68,7 @@ def show(data):
   if c.view('ONE-WAY ANOVA: ANSWER',c.graph_lines(summary(data),graph))in ('back','exit'):
    return
   while True:
-   key=c.menu('ANOVA > REVIEW',[('1','HYPOTHESES / CONCLUSION'),('2','ANOVA TABLE'),('3','GROUP SUMMARIES'),('4','WORKED CALCULATIONS'),('5','REQUIREMENTS'),('6','CHANGE alpha'),('7','REJECTION REGION GRAPH'),('8','p-VALUE GRAPH')])
+   key=c.menu('ANOVA > REVIEW',[('1','HYPOTHESES / CONCLUSION'),('2','ANOVA TABLE'),('3','GROUP SUMMARIES'),('4','SHOW WORK'),('5','REQUIREMENTS'),('6','CHANGE alpha'),('7','REJECTION REGION GRAPH'),('8','p-VALUE GRAPH')])
    if key=='0':
     return
    if key=='6':

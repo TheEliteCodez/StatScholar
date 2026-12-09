@@ -4,7 +4,7 @@ def read_frequency_rows():
 def read_raw(title='DATA > RAW'):
  return STCORE.call('STZCRIT','read_raw',title)
 def sub(a,b):
- return STCORE.call('STDATA2','sub',a,b)
+ return STCORE.radd(a,(-b[0],b[1]))
 def value_counts(values):
  return STCORE.call('STDMATH1','value_counts',values)
 def histogram_session(values=None,group_first=False,rows=None):
@@ -69,15 +69,7 @@ def histogram_session(values=None,group_first=False,rows=None):
    if count>STCORE.MAX_ROWS:
     raise ValueError('MAX 25 CLASSES; INCREASE WIDTH')
   grouped=STCORE.call('STHIST','grouped_rows',rows,start,width,count,not unit[0])
-  lines= []
-  for low,edge,f,rel,cum in grouped:
-   upper=sub(edge,unit)if unit[0]else edge
-   lines+= ['LIMITS '+STCORE.exact_text(low)+' TO '+STCORE.exact_text(upper),'f='+str(f)+' REL='+STCORE.answer_text(rel)+' CUM='+str(cum)]
-   if unit[0]:
-    half=STCORE.rdiv(unit,(2,1))
-    lines.append('BOUNDARIES '+STCORE.exact_text(sub(low,half))+' TO '+STCORE.exact_text(sub(edge,half)))
-  half=STCORE.rdiv(unit,(2,1))if unit[0]else (0,1)
-  bins= [(sub(lo,half),sub(hi,half),f)for lo,hi,f,rel,cum in grouped]
+  lines,bins=STCORE.call('STDATA2','histogram_table',grouped,unit)
   graph= ('STGDATA','show',(bins,'classes','GROUPED HISTOGRAM'))
   if STCORE.ON_TI:
    STCORE.show_graph(graph)

@@ -17,5 +17,6 @@ def page(n,p,event,answer,threshold,cache,target):
   outlier=compare_exact(x,lower)<0 or compare_exact(x,upper)>0
   return [label+'='+exact_text(x),'z='+z,'2 SD: '+position,'OUTLIER='+ ('YES'if outlier else'NO'),'z=(X-MEAN)/SD','2 SD UNROUNDED','IQR: Q1/Q3 +/-1.5IQR']
  if answer is not None and target-3==len(observations):
-  return ['REQUESTED EVENT','P(EVENT)='+fixed(answer,4),'PROBABILITY CUTOFF='+exact_text(threshold),'EVENT UNUSUAL='+ ('YES'if compare_exact(answer,threshold)<=0 else'NO'),'EVENT P VS 2SD','POINT P NOT A TAIL','NEXT: SAME n,p']
+  relation='POINT: P(X=k)'if event and event[0]=='='else'LOWER TAIL'if event and event[0]in('<','<=')else'UPPER TAIL'if event and event[0]in('>','>=')else'EXCLUDE ONE POINT'if event and event[0]=='!='else'INTERVAL EVENT'
+  return ['REQUESTED EVENT','P(EVENT)='+fixed(answer,4),'PROBABILITY CUTOFF='+exact_text(threshold),'EVENT UNUSUAL='+ ('YES'if compare_exact(answer,threshold)<=0 else'NO'),'EVENT P VS 2SD',relation,'NEXT: SAME n,p']
  return None

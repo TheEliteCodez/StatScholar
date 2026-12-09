@@ -65,6 +65,7 @@ def answer(cells,a,b,kind,rounding):
   sa,sb= ('A','B')
  for i in range(8 if b else 6):
   lines[i]=notation(lines[i],sa,sb)
+ lines[1:1]=['TARGET: '+a[2]]+(['GIVEN GROUP: '+b[2],'DENOMINATOR=%d'%denominator]if kind=='4'else[])
  return lines
 def event(rl,cl,cells,title):
  names=rl+cl
@@ -75,13 +76,13 @@ def event(rl,cl,cells,title):
  return (0,i,rl[i],sum(cells[i]))if i<len(rl)else (1,i-len(rl),cl[i-len(rl)],sum((row[i-len(rl)]for row in cells)))
 def session(rl,cl,cells,rounding):
  while True:
-  key=c.menu('TABLE: WHAT IS ASKED?', [('1','ONE EVENT: P(A)'), ('2','A OR B: P(A U B)'), ('3','A AND B: P(A & B)'), ('4','A GIVEN B: P(A|B)'), ('5','NOT A: P(NOT A)')])
+  key=c.menu('TABLE: WHAT IS ASKED?', [('1','ONE ROW / COLUMN'), ('2','EITHER EVENT (OR)'), ('3','ROW AND COLUMN'), ('4','TARGET GIVEN GROUP'), ('5','NOT THE SELECTED EVENT')])
   if key=='0':
    return
-  a=event(rl,cl,cells,'EVENT A: TARGET')
+  a=event(rl,cl,cells,'TARGET ROW / COLUMN')
   if a is None:
    continue
-  b=event(rl,cl,cells,'EVENT B: GIVEN GROUP'if key=='4'else'EVENT B')if key in ('2','3','4')else None
+  b=event(rl,cl,cells,'GIVEN GROUP'if key=='4'else'EVENT B')if key in ('2','3','4')else None
   if b is None and key in ('2','3','4'):
    continue
   c.view('TABLE PROBABILITY ANSWER',c.call('STTBANS','answer',cells,a,b,key,rounding))

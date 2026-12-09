@@ -58,11 +58,11 @@ class DiceBack(unittest.TestCase):
 
     def test_last_result_page_right_advances(self):
         output,_=self.run_keys(lambda:c.results('DICE RESULT',[('P',(1,6))]),[26,24])
-        self.assertIn('ANSWER FORMAT',output)
+        self.assertIn('ANSWER OPTIONS',output)
 
     def test_table_page_controls_left_at_first_page_returns(self):
         output,_=self.run_keys(lambda:c.paged_results('TABLE',9,lambda i:('ROW '+str(i),i)),[45,24])
-        self.assertIn('LEFT = BACK',output)
+        self.assertIn('<BACK',output)
 
 
 if __name__=='__main__': unittest.main()

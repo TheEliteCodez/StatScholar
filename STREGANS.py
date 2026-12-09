@@ -1,15 +1,15 @@
 import STCORE as c
 
 def summary(r,alpha):
- rows=['n=%d'%r['n'],'yhat=%.10g*x %s %.10g'%(r['slope'],'-'if r['intercept']<0 else'+',abs(r['intercept']))]
+ rows=['n=%d; SLOPE b=%.10g'%(r['n'],r['slope']),'yhat=%.10g*x %s %.10g'%(r['slope'],'-'if r['intercept']<0 else'+',abs(r['intercept']))]
  if r['r']is None:
   rows+=['r AND r^2: UNDEFINED (CONSTANT y)','SIGNIFICANT CORRELATION: UNDEFINED']
  else:
   rows+=['r=%.10g'%r['r'],'r* (CRITICAL r)=%.10g'%r['rc'],
    '|r|=%.6g %s r*=%.6g'%(abs(r['r']),'>='if abs(r['r'])>=r['rc']else'<',r['rc']),
-   'SIGNIFICANT LINEAR CORRELATION: '+('YES'if r['p']<=alpha else'NO'),
+   'LINEAR CORRELATION: '+('YES'if r['p']<=alpha else'NO'),
    'r^2=%.10g'%r['r2']]
- return ('REGRESSION: ANSWERS',rows+['SLOPE b=%.10g'%r['slope']])
+ return ('REGRESSION: ANSWERS',rows)
 
 def interpretation(r,xlabel,ylabel):
  key=c.menu('REGRESSION: MEANING',[('1','SLOPE + ITS MEANING'),('2','r^2 + ITS MEANING')])

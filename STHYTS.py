@@ -2,7 +2,6 @@ def step(index,setup,result,probability,critical,reject):
  null=setup['null']
  alt=setup['alternative']
  alpha=setup['alpha']
- parameter=setup['parameter']
  kind='z'if result['df']is None else't'
  if index==4:
   area=alpha if alt=='<'else 1-alpha if alt=='>'else 1-alpha/2

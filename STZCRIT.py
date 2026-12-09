@@ -90,7 +90,7 @@ def read_raw(title='DATA > RAW'):
   if 1<=n<=RAW_LIMIT:
    break
   print('USE 1..100 VALUES')
- values= [read_exact('VALUE '+str(i+1)+': ')for i in range(n)]
+ values=c.call('STFRAC','read_values',n)
  for i in range(1,n):
   x,j= (values[i],i)
   while j and compare_exact(values[j-1],x)>0:

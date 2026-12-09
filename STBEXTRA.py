@@ -18,7 +18,7 @@ def binomial_conditions():
   if answer in ('0','3'):
    return None
   if answer in ('2','N'):
-   STCORE.results('B01', [('BINOMIAL','NO')], [reason,'SMALL BOX, NO REPLACEMENT: R07'])
+   STCORE.results('B01', [('BINOMIAL','NO')], [reason,'SMALL BOX: DRAW WITHOUT REPLACEMENT'])
    return False
  STCORE.results('B01', [('BINOMIAL','YES')], ['X=NUMBER OF SUCCESSES','n=TRIALS; p=CHANCE EACH','REPLACED + SHUFFLED: INDEPENDENT','LARGE POP, SMALL SAMPLE:','MAY BE APPROX INDEPENDENT','FINITE N,n CHECK: BINOMIAL PAGE2 OPTION7'])
  return True

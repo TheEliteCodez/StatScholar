@@ -59,7 +59,7 @@ def experiment_session(kind,word=None):
   parts=STCORE.call('STEVPAR','component_weights',outcomes,weights,kind,query)
   work=STCORE.call('STEVWORK','events',outcomes,weights,kind,query,chosen,parts)
   parts=None
-  STCORE.results('P01 / C05', [('P(EVENT)',STCORE.rdiv(good,total))],work)
+  STCORE.results('CARD PROBABILITY'if kind=='cards'else'EXPERIMENT PROBABILITY', [('P(EVENT)',STCORE.rdiv(good,total))],work)
 def guided_event(kind,word=None):
  return STCORE.call('STEXPER','guided_event',kind,word)
 def experiment_indices(outcomes,kind,query):

@@ -25,7 +25,6 @@ def curve(setup,result,probability,critical,region='p'):
  ts=result['ts']
  df=result['df']
  alt=setup['alternative']
- alpha=setup['alpha']
  extent=max(3.5,abs(ts)+0.7,max((abs(v)for v in critical))+0.7)
  at=lambda score:position(score,extent)
  y=lambda score:100-60*height(score,df)

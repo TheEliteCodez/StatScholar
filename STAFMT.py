@@ -43,7 +43,7 @@ def _answer_text(value,style='D',places=4):
  return'%.*f'% (places,value)+ ('%'if style=='P'else'')
 
 def answer_rows(answers,style,places):
- return [label+'='+_answer_text(value,style,places)for label,value in answers]
+ return [label+'='+_answer_text(value,'D'if style=='P'and(label.endswith(' xP')or label.endswith(' x^2P'))else style,places)for label,value in answers]
 class Lines:
  def __init__(self,count,row):
   self.count,self.row= (count,row)

@@ -4,12 +4,14 @@ def summary(values):
  return (tuple((c.number(x)for x in (values[0],q1,med,q3,values[-1],wl,wh))),tuple((c.number(x)for x in out)))
 def compare(a,b):
  return show((summary(a),summary(b)))
-def paint(boxes):
+def paint(boxes,modified=True):
  from STGPEN import frame,line,ink,scale,dot,number,wait,BLACK,BLUE,RED
  low=min((b[0][0]for b in boxes))
  high=max((b[0][4]for b in boxes))
  pad= (high-low)*0.1 or 1
- plt=frame('BOXPLOT'+ (' COMPARISON'if len(boxes)>1 else''),'SAME NUMERIC SCALE','RED DOTS = OUTLIERS')
+ title=('MODIFIED BOXPLOT'if modified else'BOXPLOT: MIN/MAX WHISKERS')+(' COMPARE'if len(boxes)>1 else'')
+ footer='RED OUTLIERS '+ ' '.join('%s=%d'%('AB'[i],len(out))for i,(box,out)in enumerate(boxes))+'; REPEATS OVERLAP'if modified else'WHISKERS = MIN AND MAX'
+ plt=frame(title,'SAME NUMERIC SCALE'if modified else'UNMODIFIED: 5-NUMBER SUMMARY',footer)
  if plt is None:
   return False
  at=lambda x:scale(x,low-pad,high+pad)
@@ -18,7 +20,9 @@ def paint(boxes):
  ink(plt,'%.5g'%high,at(high)-10,166,BLACK)
  for i,(box,out)in enumerate(boxes):
   mn,q1,med,q3,mx,wl,wh=box
-  y=65+i*60
+  y=62+i*53 if len(boxes)>1 else 78
+  group='AB'[i]
+  ink(plt,group,8,y-4,BLACK)
   plt.color(*BLUE)
   line(plt,at(wl),y,at(wh),y)
   for x in (wl,wh):
@@ -27,10 +31,15 @@ def paint(boxes):
    line(plt,at(x),y-17,at(x),y+17)
   line(plt,at(q1),y-17,at(q3),y-17)
   line(plt,at(q1),y+17,at(q3),y+17)
-  for x in out:
+  for x in set(out):
    dot(plt,at(x),y,RED)
-  for j,x in enumerate((wl,q1,med,q3,wh)):
-   ink(plt,'%.4g'%x,at(x)-10,y+20+j%2*9,BLACK)
+  # Fixed legends keep coincident/skewed values readable without moving data.
+  legend='%s: W %.4g..%.4g Q1 %.4g M %.4g Q3 %.4g'%(group,wl,wh,q1,med,q3)
+  if len(legend)<=50:
+   ink(plt,legend,8,137+i*11 if len(boxes)>1 else 110,BLACK)
+  else:
+   ink(plt,'%s: W %.4g..%.4g'%(group,wl,wh),8,133+i*14 if len(boxes)>1 else 110,BLACK)
+   ink(plt,'Q1 %.4g M %.4g Q3 %.4g'%(q1,med,q3),100,133+i*14 if len(boxes)>1 else 123,BLACK)
  return ('STGKEY','wait',(plt,))
 def show(boxes):
  import STCORE as c

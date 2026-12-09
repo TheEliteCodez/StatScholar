@@ -48,3 +48,6 @@ def answer_text(value,style='D',places=4):
   value=rmul(value, (100,1))if isinstance(value,tuple)else value*100
   return fixed(value,places)+'%'
  return fixed(value,places)
+
+def exact_list(values):
+ return ','.join(exact_text(value)for value in values)

@@ -139,7 +139,7 @@ class Hypothesis(unittest.TestCase):
                 if alt=='>': self.assertIn('p=1-',text)
                 if alt=='!=': self.assertIn('TWO TAILS: p=2*',text)
 
-    def test_pvalue_definition_remains_available_without_answer_page_help(self):
+    def test_pvalue_definition_and_result_interpretation(self):
         import STDEFS
         definition=dict(STDEFS.DEFINITIONS)['p value']
         self.assertIn('IF H0 WERE TRUE',definition)
@@ -149,7 +149,8 @@ class Hypothesis(unittest.TestCase):
             setup={'null':65,'alpha':.05,'alternative':'>','parameter':'mu'}
             text=' '.join(output.step(7,setup,{'ts':1.6,'df':9},probability,(),False))
             self.assertIn('p-VALUE=%.10g'%probability,text)
-            self.assertNotIn('IF H0 WERE TRUE',text)
+            self.assertIn('IF H0 WERE TRUE',text)
+            self.assertIn(percent,text)
             self.assertIn('p=1-',text)
             self.assertNotIn('NOT SIMPLE ARITHMETIC',text)
 

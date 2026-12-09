@@ -1,5 +1,20 @@
 import STCORE as c
+
+def histogram_table(grouped,unit):
+ from STEFMT import exact_text,answer_text
+ half=c.rdiv(unit,(2,1))if unit[0]else(0,1)
+ lines=[]
+ bins=[]
+ for low,edge,f,rel,cum in grouped:
+  upper=sub(edge,unit)if unit[0]else edge
+  lines+=['LIMITS '+exact_text(low)+' TO '+exact_text(upper),'f='+str(f)+' REL='+answer_text(rel)+' CUM='+str(cum)]
+  if unit[0]:
+   lines.append('BOUNDARIES '+exact_text(sub(low,half))+' TO '+exact_text(sub(edge,half)))
+  bins.append((sub(low,half),sub(edge,half),f))
+ return lines,bins
 def raw_session(values=None):
+ # Keep the formatter shared by statistics and summary pages for this session.
+ import STEFMT
  values=c.call('STZCRIT','read_raw')if values is None else values
  stats=c.call('STPAIRMD','descriptive',values)
  population=False

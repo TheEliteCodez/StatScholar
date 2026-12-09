@@ -38,7 +38,7 @@ class PredictionRows:
   self.places=places
   self.units=units
  def __len__(self):
-  return 20
+  return 22
  def __iter__(self):
   data=self.data
   x=self.x
@@ -68,6 +68,8 @@ class PredictionRows:
   yield'OUTSIDE OBSERVED RANGE: DNE.'
   yield'WITHIN RANGE: SIGNIFICANT r -> EQUATION; OTHERWISE MEAN y.'
   yield ('EQUATION SUBSTITUTION: %.8g*%.8g%+.8g=%.8g'% (data['slope'],x,data['intercept'],data['slope']*x+data['intercept']))
+  for line in c.p_words(data['p'],data['alpha'],'!='):
+   yield line
 def show(data,x,places,units):
  c.view('GIVEN REGRESSION: ANSWER',PredictionRows(data,x,places,units))
 def session():

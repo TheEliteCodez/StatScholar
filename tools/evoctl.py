@@ -13,6 +13,13 @@ import time
 import evo_usb as usb
 
 ROOT = Path(__file__).resolve().parents[1]
+RAM_MODULES = frozenset('''STCORE STHYFLOW STHYME STHYPR STHTIN STMEANIN
+STVMENU STVDISP STCIWK STHYINF STTCRIT STTBETA STCLTM STZINV STHYSH STHYREQ
+STHYTS STHYPVAL STPAIRUI STHYP STHTRUN STHTPLOT STHTHEAD STHTAR STHTAX STGKEY
+STGINK STGCHAR STGLYPH STGTAG STANOVA STANOVM STGANOV STPAIRIP STPAIRMD STREGIN
+STPRSUM STPMATH STFRAC STEFMT STAFMT STGINTR STDSUM STDSRES
+STBEXTRA STBW2 STBWEVT STBHELP STCOMB STBINFO STBNWK STWNUM STGLINES
+STBINFO2 STBINFO5 STBINFO7 STDATA2 STDDESC STVRES'''.split())
 
 
 def package_library(name, bytecode):
@@ -38,6 +45,16 @@ def directory():
         'hh01/get/hh01/inf/res?name=directory&gotohome=1'))['data']
 
 
+def directory_when_idle():
+    for attempt in range(12):
+        try:
+            return directory()
+        except RuntimeError as error:
+            if 'CALCULATOR_BUSY' not in str(error) or attempt == 11:
+                raise
+            time.sleep(.3)
+
+
 def read_variable(item):
     return usb.cbor_loads(usb._get_request(
         'hh01/get/hh01/xfr/' + usb.variable_resource_name(item)))['data']
@@ -53,7 +70,7 @@ def run_statscholar():
     """Select STAT1 in the native Python file manager and run it."""
     usb.send_break()
     time.sleep(.7)
-    rows = directory()
+    rows = directory_when_idle()
     scripts = sorted(usb.directory_display_name(x) for x in rows
                      if x['type'] == 15 and not x.get('mem')
                      and usb.directory_display_name(x).startswith('S'))
@@ -71,7 +88,7 @@ def run_statscholar():
 
 
 def load_statscholar(root=ROOT, run=True):
-    """Compile current sources, sync archived helpers, and restore STAT1 RAM."""
+    """Sync frequently used source helpers in RAM and other helpers in Archive."""
     import mpy_cross
     root = Path(root)
     entry = root / 'STAT1.py'
@@ -98,7 +115,7 @@ def load_statscholar(root=ROOT, run=True):
             libraries[source.stem] = path
         usb.send_break()
         time.sleep(.7)
-        before = directory()
+        before = directory_when_idle()
         def unrelated(rows):
             return sorted((usb.directory_display_name(x), x['type'], x.get('size'), bool(x.get('mem')))
                           for x in rows if not (x['type'] in (15, 18)
@@ -109,6 +126,11 @@ def load_statscholar(root=ROOT, run=True):
             if name in names and item['type'] in (15, 18):
                 items.setdefault(name, []).append(item)
         for index, (name, path) in enumerate(sorted(libraries.items()), 1):
+            if name in RAM_MODULES:
+                sync_ram_source(root / (name + '.py'), items.get(name, []))
+                if index % 20 == 0 or index == len(libraries):
+                    print('Verified helpers:', index, '/', len(libraries), flush=True)
+                continue
             expected = usb.cbor_loads(path.read_bytes()[:-2])['data']
             candidates = items.get(name, [])
             matching = [i for i in candidates if i.get('mem') and read_variable(i) == expected]
@@ -136,10 +158,31 @@ def load_statscholar(root=ROOT, run=True):
             raise RuntimeError('Readback mismatch: STAT1')
         if unrelated(before) != unrelated(after):
             raise RuntimeError('Unrelated calculator inventory changed during transfer')
-    print('StatScholar loaded: STAT1 in RAM +', len(sources),
-          'verified Archive helpers (' + str(len(transferred)) + ' updated).', flush=True)
+    ram_count = len(names & RAM_MODULES)
+    print('StatScholar loaded: STAT1 +', ram_count, 'source helpers in RAM +',
+          len(sources)-ram_count, 'Archive helpers; contents verified.', flush=True)
     if run:
         run_statscholar()
+
+
+def sync_ram_source(path, candidates):
+    """Replace an archived helper with the same named RAM source and verify it."""
+    name = path.stem
+    expected = path.read_text(encoding='utf-8').encode('utf-8')
+    matching = [i for i in candidates if i['type'] == 15 and not i.get('mem')
+                and source_bytes(read_variable(i)) == expected]
+    if not matching:
+        for item in candidates:
+            usb._put_request('hh01/del/' + usb.variable_resource_name(item), b'\x00')
+        usb.send_file(str(path), name)
+        actual = next(i for i in directory() if i['type'] == 15 and not i.get('mem')
+                      and usb.directory_display_name(i) == name)
+        if source_bytes(read_variable(actual)) != expected:
+            raise RuntimeError('Readback mismatch: ' + name)
+    else:
+        for item in candidates:
+            if item is not matching[0]:
+                usb._put_request('hh01/del/' + usb.variable_resource_name(item), b'\x00')
 
 
 def parser():
