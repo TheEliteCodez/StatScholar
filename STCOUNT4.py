@@ -1,7 +1,13 @@
 import STCORE as c
 import math
 def table_probability(rows,event):
- return c.rsum([p for x,p in rows if c.event_match(x,*event)])
+ from STFRAC import event_match
+ return c.rsum((p for x,p in rows if event_match(x,*event)))
+
+def event_labels(rows,event):
+ from STFRAC import event_match
+ from STEFMT import exact_text
+ return [exact_text(x)for x,p in rows if event_match(x,*event)]
 def distribution_moments(rows):
  mean=c.rsum([c.rmul(x,p)for x,p in rows])
  second=c.rsum([c.rmul(c.rmul(x,x),p)for x,p in rows])
@@ -9,6 +15,8 @@ def distribution_moments(rows):
  var=c.radd(second, (-square[0],square[1]))
  return (mean,var,math.sqrt(max(0,c.number(var))))
 def read_distribution(approximate=False):
+ # Keep the parser loaded across all rows; the dispatcher releases it on exit.
+ from STFRAC import as_ratio
  print('ENTER x BY LABEL, EVEN IF x IS THE SECOND COLUMN')
  rows= []
  missing= []
@@ -29,7 +37,7 @@ def read_distribution(approximate=False):
    if raw.startswith('~'):
     approximate=True
     raw=raw[1:]
-   p=c.as_ratio(raw)
+   p=as_ratio(raw)
   rows.append((x,p))
  if missing:
   if len(missing)>1 or approximate:
@@ -69,9 +77,10 @@ def read_sample_distribution():
 def heights_page(rows,approximate):
  c.paged_results('APPROXIMATE HEIGHTS'if approximate else'PROBABILITY HISTOGRAM',len(rows),lambda i: ('x='+c.exact_text(rows[i][0]),rows[i][1]), ['BAR HEIGHT=P(X)','INCLUDE EVERY X, INCLUDING ZERO','NUMERIC x AXIS; PROBABILITY y AXIS','APPROXIMATE HEIGHTS: ROUNDED TABLE'if approximate else'USE EQUAL-WIDTH BARS'],graph=('STGBARS','show', (('rows',rows),None,'PROBABILITY BARS')))
 def check_table(rows,note,approximate):
+ from STEFMT import exact_text,answer_text
  valid=all((c.compare_exact(p,0)>=0 and c.compare_exact(p,1)<=0 for x,p in rows))and c.rsum([p for x,p in rows])== (1,1)
  lines=note+ ['VALID='+ ('UNKNOWN (ROUNDED)'if approximate else str(valid))]
- lines+= [c.exact_text(x)+': '+c.answer_text(p,'F')for x,p in rows]
+ lines+= [exact_text(x)+': '+answer_text(p,'F')for x,p in rows]
  c.view('R01 TABLE',lines)
 def discrete_tools(count,row_at,title,approximate=False):
  return c.call('STDICE2','discrete_tools',count,row_at,title,approximate)

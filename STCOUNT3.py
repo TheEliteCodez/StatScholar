@@ -51,7 +51,7 @@ def distribution_session(rows=None,approximate=False,source=None,first_word=None
    if key=='4'and (not approximate):
     c.call('STCOUNT4','unusual_result',p)
    else:
-    selected= [c.exact_text(x)for x,q in rows if c.event_match(x,*ev)]
+    selected=c.call('STCOUNT4','event_labels',rows,ev)
     c.results('R04 TABLE EVENT', [('P APPROX'if approximate else'P',p)],note+ (['P=1-P(0)'if counts_only else'P(X>=1)=1-P(X<1)']if key=='3'else ['ADD MATCHING ROWS'])+ ['ROWS: '+','.join(selected)],drawing=c.call('STSAMP1','bars',c.exact_text(rows[0][0]),c.exact_text(rows[-1][0]), ('>=',1,0)if key=='3'else ev),graph=('STGBARS','show', (('rows',rows), ('>=',1,0)if key=='3'else ev,'DISCRETE EVENT')))
 def show(key,title,rows,note,drawing,approximate,total):
  count=len(rows)
